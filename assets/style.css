@@ -24,6 +24,7 @@
 }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
@@ -81,7 +82,7 @@ h2 { font-size: clamp(26px, 3.2vw, 36px); font-weight: 700; letter-spacing: -.02
 
 footer { padding-block: clamp(80px, 10vw, 128px) 48px; }
 .links { display: flex; flex-wrap: wrap; gap: 10px 28px; margin-top: 20px; font-size: 18px; }
-.fine { margin-top: 64px; font-size: 15px; color: var(--soft); }
+.fine { display: flex; justify-content: space-between; align-items: center; margin-top: 64px; font-size: 15px; color: var(--soft); }
 
 @media (max-width: 720px) {
   .comb { top: 0; width: 110px; translate: none; }
@@ -92,3 +93,46 @@ footer { padding-block: clamp(80px, 10vw, 128px) 48px; }
 }
 @media (max-width: 400px) { nav { gap: 16px; } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+/* 관리자 */
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible, input:focus-visible { outline: 3px solid var(--hex); outline-offset: 2px; }
+#adminbtn { background: none; border: 0; padding: 8px 0; font-size: 15px; color: var(--soft); }
+#adminbtn:hover { color: var(--accent); }
+.admin #adminbtn { visibility: hidden; }
+.admin footer { padding-bottom: 130px; }
+
+.switch { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 4px 14px 4px 8px; font-size: 15px; font-weight: 600; white-space: nowrap; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 99px; }
+.switch i { width: 40px; height: 24px; padding: 3px; border-radius: 99px; background: #8a837b; }
+.switch i::before { content: ""; display: block; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: translate .15s; }
+.switch[aria-checked="true"] i { background: #23764a; }
+.switch[aria-checked="true"] i::before { translate: 16px 0; }
+.switch span { min-width: 3em; text-align: left; font-size: inherit; color: inherit; }
+body:not(.admin) .switch { display: none; }
+h2 + .switch { margin-top: 12px; }
+article { position: relative; }
+article .switch { position: absolute; top: 12px; right: 12px; }
+.off > :not(.switch):not(:has(.switch)), .off :is(li, article) > :not(.switch) { opacity: .35; }
+.admin .list li { grid-template-columns: 1fr 1.7fr 150px 118px; align-items: center; }
+
+#adminbar { position: fixed; inset: auto 0 0; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 12px max(20px, (100% - 1120px) / 2); background: #1a1917; color: #f2f0ee; border-top: 1px solid #45413c; }
+#adminbar p { flex: 1 1 260px; font-size: 16px; }
+#adminbar button, dialog button { padding: 8px 16px; font-size: 16px; background: none; border: 1px solid currentColor; border-radius: 8px; }
+
+dialog { width: min(440px, 100% - 32px); padding: 28px; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 14px; }
+dialog::backdrop { background: rgb(0 0 0 / .55); }
+dialog h2 { font-size: 24px; }
+dialog p { margin-block: 10px 18px; color: var(--soft); font-size: 16px; }
+dialog label { display: block; font-weight: 600; font-size: 16px; }
+dialog input[type="password"] { width: 100%; margin-top: 6px; padding: 10px 12px; font: inherit; color: inherit; background: transparent; border: 1px solid #8a837b; border-radius: 8px; }
+dialog .user { position: absolute; width: 1px; height: 1px; padding: 0; border: 0; opacity: 0; pointer-events: none; }
+dialog .check { margin-top: 14px; font-weight: 400; }
+dialog .error { margin-block: 10px; color: var(--accent); }
+dialog .actions { display: flex; justify-content: flex-end; gap: 10px; }
+dialog [type="submit"] { background: #b94b00; border-color: #b94b00; color: #fff; }
+dialog button:disabled { opacity: .5; }
+
+@media (max-width: 720px) {
+  .admin .list li { grid-template-columns: 1fr; }
+  .list .switch { justify-self: start; margin-top: 6px; }
+}
