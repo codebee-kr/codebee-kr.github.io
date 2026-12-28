@@ -1,7 +1,7 @@
 // 관리자 모드: 토글을 누르면 GitHub API로 index.html의 hidden 속성을 바꿔 커밋합니다.
 // 토큰은 api.github.com으로만 보냅니다.
 (() => {
-  const REPO = "https://api.github.com/repos/ByeongsuKim/ByeongsuKim.github.io";
+  const REPO = "https://api.github.com/repos/code-ssu/code-ssu.github.io";
   const FILE = REPO + "/contents/index.html";
   const KEY = "codebee-admin-token";
   const $ = (s, el = document) => el.querySelector(s);
