@@ -62,6 +62,7 @@
         sw.lastChild.textContent = open ? "공개" : "비공개";
       }
     }
+    document.dispatchEvent(new Event("codebee:visibility"));   // 3D 벌집에도 반영
   }
 
   function addSwitches() {

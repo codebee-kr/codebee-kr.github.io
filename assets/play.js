@@ -1,0 +1,51 @@
+// 아래쪽 섹션의 움직임: 화면 카드 기울이기, 종이 인형 무대, 리듬 두드리기
+{
+  const $ = (s, el = document) => el.querySelector(s);
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+
+  for (const pic of document.querySelectorAll(".pic")) {
+    pic.addEventListener("pointermove", e => {
+      if (e.pointerType !== "mouse" || calm.matches) return;
+      const r = pic.getBoundingClientRect();
+      pic.style.setProperty("--ry", ((e.clientX - r.left) / r.width - .5) * 16 + "deg");
+      pic.style.setProperty("--rx", (.5 - (e.clientY - r.top) / r.height) * 12 + "deg");
+    });
+    pic.addEventListener("pointerleave", () => { pic.style.removeProperty("--rx"); pic.style.removeProperty("--ry"); });
+  }
+
+  // 종이 인형 무대: 마우스가 있으면 마우스로, 없으면 스크롤로 시점이 움직입니다.
+  const stage = $(".stage");
+  const view = (x, y) => { stage.style.setProperty("--x", x.toFixed(3)); stage.style.setProperty("--y", y.toFixed(3)); };
+  stage.addEventListener("pointermove", e => {
+    if (e.pointerType !== "mouse" || calm.matches) return;
+    const r = stage.getBoundingClientRect();
+    view((e.clientX - r.left) / r.width * 2 - 1, (e.clientY - r.top) / r.height * 2 - 1);
+  });
+  stage.addEventListener("pointerleave", () => view(0, 0));
+  if (matchMedia("(hover: none)").matches) addEventListener("scroll", () => {
+    if (calm.matches) return;
+    const r = stage.getBoundingClientRect();
+    if (r.bottom > 0 && r.top < innerHeight) view(((r.top + r.height / 2) / innerHeight * 2 - 1) * .9, 0);
+  }, { passive: true });
+
+  // 리듬: 두드린 간격을 막대로 보여 줍니다. 저장하거나 보내지 않습니다.
+  const tap = $("#tap"), bars = $("#bars"), say = $("#beat-say");
+  let last = 0, gaps = [];
+  tap.addEventListener("click", () => {
+    const now = performance.now();
+    if (last && now - last < 2500) gaps.push(now - last); else gaps = [];
+    last = now;
+    gaps = gaps.slice(-12);
+    const top = Math.max(...gaps, 1);
+    bars.replaceChildren(...gaps.map(g => {
+      const b = document.createElement("i");
+      b.style.height = Math.max(8, g / top * 100) + "%";
+      return b;
+    }));
+    if (gaps.length < 4) { say.textContent = "일정한 박자로 계속 두드려 보세요."; return; }
+    const mean = gaps.reduce((a, b) => a + b) / gaps.length;
+    const wobble = Math.sqrt(gaps.reduce((a, b) => a + (b - mean) ** 2, 0) / gaps.length) / mean;
+    say.textContent = `간격이 평균에서 ${Math.round(wobble * 100)}%쯤 흔들립니다. ` +
+      (wobble < .08 ? "아주 고른 리듬이네요." : wobble < .2 ? "조금씩 흔들리는 리듬이네요." : "들쭉날쭉한 리듬이네요.");
+  });
+}
