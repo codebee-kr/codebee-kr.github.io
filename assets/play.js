@@ -58,4 +58,25 @@
     say.textContent = `간격이 평균에서 ${Math.round(wobble * 100)}%쯤 흔들립니다. ` +
       (wobble < .08 ? "아주 고른 리듬이네요." : wobble < .2 ? "조금씩 흔들리는 리듬이네요." : "들쭉날쭉한 리듬이네요.");
   });
+
+  // 로고를 누르면 새로고침 없이, 왔던 길을 빠르게 거슬러 홈으로 돌아갑니다.
+  let backtrace = 0;
+  const stopBacktrace = () => { cancelAnimationFrame(backtrace); backtrace = 0; };
+  addEventListener("wheel", stopBacktrace, { passive: true });
+  addEventListener("touchstart", stopBacktrace, { passive: true });
+  $(".brand").addEventListener("click", e => {
+    e.preventDefault();
+    history.replaceState(null, "", location.pathname);
+    const from = scrollY;
+    if (from < 4) return;
+    if (calm.matches) { scrollTo({ top: 0, behavior: "instant" }); return; }
+    const start = performance.now(), span = Math.min(1100, Math.max(550, from * .22));
+    stopBacktrace();
+    const step = now => {
+      const k = Math.min(1, (now - start) / span), ease = k < .5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2;
+      scrollTo({ top: from * (1 - ease), behavior: "instant" });
+      backtrace = k < 1 ? requestAnimationFrame(step) : 0;
+    };
+    backtrace = requestAnimationFrame(step);
+  });
 }
