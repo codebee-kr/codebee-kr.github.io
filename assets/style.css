@@ -57,7 +57,9 @@ h1 { font-size: clamp(38px, 5.5vw, 78px); }
 #panel a, #panel button, .pick button, #tap { display: inline-block; min-height: 48px; padding: 10px 20px; font: 600 17px/28px "Pretendard Variable", Pretendard, "Malgun Gothic", sans-serif; border: 2px solid var(--ink); border-radius: 12px; cursor: pointer; }
 .world #panel { background: #fffaf0; border: 3px solid var(--ink); border-radius: 22px; padding: 26px 28px; }
 #panel a, #panel a:hover { background: var(--ink); color: #fff; text-decoration: none; }
-#panel button { margin-left: 8px; background: none; color: var(--ink); }
+#panel a, #panel button { margin: 0 6px 8px 0; }
+#panel .get, #panel .get:hover { background: var(--honey); color: var(--ink); }
+#panel button { background: none; color: var(--ink); }
 @keyframes rise { from { opacity: 0; translate: 0 18px; } }
 
 .pick { margin-block: auto 28px; width: min(46%, 560px); }
@@ -103,6 +105,9 @@ html:not(.world) :is(#live, #tools) { padding-block: clamp(72px, 9vw, 120px); }
 .list li { display: grid; grid-template-columns: 1fr 1.7fr 150px; gap: 4px 32px; align-items: baseline; padding: 18px 0; border-bottom: 1px solid var(--line); transition: background .15s, padding .2s; }
 .list li:hover { background: var(--honey); padding-inline: 16px; }
 .list li:hover * { color: var(--ink); }
+.list .meta { grid-column: 2; }
+.list .meta a { display: inline-block; margin-top: 4px; padding: 5px 14px; font-weight: 600; color: var(--ink); text-decoration: none; background: var(--honey); border: 2px solid var(--ink); border-radius: 10px; }
+.list .meta a:hover { background: var(--ink); color: #fff; }
 .list h3 { font-size: 20px; letter-spacing: -.01em; }
 .list p, .list span { color: var(--soft); }
 .list span { font-size: 16px; text-align: right; }
@@ -152,6 +157,7 @@ footer a:hover { color: var(--ink); text-decoration-thickness: 3px; }
   .shots { gap: 48px; }
   .shots article:nth-child(n) { grid-column: auto; }
   .list span { text-align: left; }
+  .list .meta { grid-column: auto; }
   .past { grid-template-columns: 1fr 1fr; }
   .set .c1 { height: 62%; left: -4%; }
   .set .c2 { height: 58%; left: 32%; }
@@ -200,6 +206,7 @@ footer a:hover { color: var(--ink); text-decoration-thickness: 3px; }
 .world .list { margin-top: 20px; }
 .world .list li { grid-template-columns: 1fr auto; padding: 12px 0; }
 .world .list li p { grid-column: 1 / -1; grid-row: 2; font-size: 16px; line-height: 1.5; }
+.world .list li .meta { grid-row: 3; }
 .world .list li:hover { border-radius: 10px; }
 .world .past { grid-template-columns: 1fr 1fr; margin-top: 28px; }
 .world #history a:hover { color: var(--accent); }

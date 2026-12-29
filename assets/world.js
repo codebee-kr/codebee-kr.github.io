@@ -528,6 +528,9 @@ function start() {
       const go = $("a", panel);
       go.href = link.href;
       go.textContent = link.host === location.host ? "바로 열기" : "GitHub에서 보기";
+      const file = $('.meta a[href*="/releases"]', c.src), get = $(".get", panel);   // 실행파일이 있으면 Release 페이지도
+      get.hidden = !file;
+      if (file) { get.href = file.href; get.textContent = file.textContent; }
       panel.focus({ preventScroll: true });
       hover(null);
     } else if (from) from.chip.focus({ preventScroll: true });
