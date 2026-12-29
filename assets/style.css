@@ -52,6 +52,7 @@ h1 { font-size: clamp(38px, 5.5vw, 78px); }
 .picked .intro { display: none; }
 
 #panel { width: min(46%, 440px); margin-top: auto; outline: 0; animation: rise .4s both; }
+#panel-img { display: block; width: 100%; aspect-ratio: 8 / 5; object-fit: cover; margin-bottom: 20px; border: 3px solid var(--ink); border-radius: 16px; }
 #panel h2 { font-size: clamp(34px, 4vw, 56px); }
 #panel p { margin-block: 16px 24px; font-size: 18px; font-weight: 500; }
 #panel a, #panel button, .pick button, #tap { display: inline-block; min-height: 48px; padding: 10px 20px; font: 600 17px/28px "Pretendard Variable", Pretendard, "Malgun Gothic", sans-serif; border: 2px solid var(--ink); border-radius: 12px; cursor: pointer; }
@@ -177,7 +178,11 @@ footer a:hover { color: var(--ink); text-decoration-thickness: 3px; }
 .world .pick > p { padding: 4px 12px; border-radius: 10px; }
 .world :is(.card, article, #panel, .pick button, .add) { pointer-events: auto; }
 .world :is(.now, #history, footer) { background: none; color: var(--ink); }
-.world :is(.pic, .stage, #bars) { display: none; }
+.world #bars { display: none; }
+/* 메뉴를 눌러 온 카드: 이미지는 위, 제목과 설명은 아래 */
+.world .pic { display: block; margin-bottom: 22px; }
+.world .pic img { width: 100%; aspect-ratio: 8 / 5; object-fit: cover; }
+.world .stage { height: clamp(200px, 26vw, 320px); margin: 0 0 8px; }
 .world :is(#live, .now, #tools, #history) { padding-block: 40svh; }
 @media (min-width: 820px) { .world :is(#live, #tools, #history) { scroll-margin-top: -27svh; } }
 .world footer { padding-block: 40svh 26svh; }

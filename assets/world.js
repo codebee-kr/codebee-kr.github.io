@@ -523,6 +523,9 @@ function start() {
     for (const k of cells) k.chip.setAttribute("aria-pressed", k === c);
     if (c) {
       const link = linkOf(c.src);
+      const pic = $(".pic img", c.src), panelImg = $("#panel-img", panel);
+      panelImg.hidden = !pic;
+      if (pic) { panelImg.src = pic.src; panelImg.alt = ""; }
       $("h2", panel).textContent = c.title;
       $("p", panel).textContent = $("p:not(.meta)", c.src).textContent;
       const go = $("a", panel);
