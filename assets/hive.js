@@ -1,5 +1,5 @@
 // 첫 화면의 3D 벌집. 옛 CodeBee 로고(검은 칸 하나를 여섯 칸이 둘러싼 모양)를 그대로 세웠습니다.
-// 칸의 제목, 설명, 링크는 아래쪽 소개 목록(data-id)에서 읽어 오므로 글은 index.html만 고치면 됩니다.
+// 칸에 넣을 프로젝트는 아래쪽 소개 목록에서 data-cell(칸 번호)과 data-toy(모형 이름)로 고릅니다.
 import * as T from "./three.module.min.js";
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -193,6 +193,47 @@ function crane(g) {
     prize.visible = shut;
   };
 }
+// 새 프로젝트에 고를 수 있는 기본 모형
+function book(g) {
+  for (const s of [-1, 1]) {
+    const c = new T.Group();
+    c.rotation.z = s * .16;
+    g.add(c);
+    mesh(box(.72, .05, 1), 0x2f5fa8, s * .37, .06, 0, c);
+    mesh(box(.66, .09, .92), 0xffffff, s * .35, .12, 0, c);
+    for (let i = 0; i < 4; i++) mesh(box(.44, .01, .05), 0x9a9486, s * .36, .17, -.27 + i * .18, c);
+  }
+  const page = new T.Group();
+  page.position.y = .16;
+  g.add(page);
+  mesh(box(.64, .012, .9), 0xfff3d1, .32, 0, 0, page);
+  return t => { page.rotation.z = .2 + (1 - Math.cos((t % 4) / 4 * Math.PI)) / 2 * (Math.PI - .4); };
+}
+function phone(g) {
+  const p = new T.Group();
+  p.position.y = .82;
+  p.rotation.x = -.25;
+  g.add(p);
+  mesh(box(.74, 1.3, .1), INK, 0, 0, 0, p);
+  mesh(box(.64, 1.12, .02), 0x8fd6ee, 0, .02, .055, p);
+  const icons = [0xe23b2e, 0x4fae4a, 0xffd53d, 0x2f5fa8, 0xff8a1f, 0xffffff].map((c, i) =>
+    live(mesh(box(.15, .15, .04), c, (i % 3 - 1) * .2, .3 - (i > 2 ? .25 : 0), .08, p)));
+  return t => {
+    p.rotation.y = Math.sin(t * .9) * .4;
+    icons.forEach((m, i) => { m.position.z = .08 + Math.max(0, Math.sin(t * 2.4 - i * .8)) * .1; });
+  };
+}
+function chart(g) {
+  mesh(box(1.35, .06, .8), 0xffffff, 0, .03, 0, g);
+  const bars = [0x4fae4a, 0x2f5fa8, 0xe23b2e, 0xff8a1f].map((c, i) => live(mesh(box(.22, 1, .3), c, -.45 + i * .3, .5, 0, g)));
+  return t => bars.forEach((b, i) => {
+    const h = .45 + i * .15 + Math.sin(t * 1.4 + i) * .18;
+    b.scale.y = h;
+    b.position.y = .06 + h / 2;
+  });
+}
+const TOYS = { road, monstar, rattle, putting, soccer, crane, book, phone, chart };
+
 // 가운데 칸: 예전 홈페이지(CODEME.KR)에 손으로 그려 넣었던 주황 로봇
 function robot(g) {
   mesh(tube(.33, .25, .55, 7), ORANGE, 0, .66, 0, g);
@@ -260,14 +301,7 @@ function hexGeo(r, h, bevel) {
   return g;
 }
 // 로고와 같은 배치. 각도는 오른쪽이 0도, 위쪽이 90도
-const PLAN = [
-  { id: "monstar_play", at: 120, color: Y, build: monstar },
-  { id: "jeju-road", at: 60, color: ORANGE, build: road },
-  { id: "rattlebattle-play", at: 0, color: Y, build: rattle },
-  { id: "puttingrobot-viewer", at: 300, color: Y, build: putting },
-  { id: "hamstersoccer", at: 240, color: Y, build: soccer },
-  { id: "candycrane", at: 180, color: Y, build: crane },
-];
+const PLAN = [120, 60, 0, 300, 240, 180].map((at, i) => ({ slot: i + 1, at, color: i === 1 ? ORANGE : Y }));
 
 function start() {
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "low-power" });
@@ -310,7 +344,7 @@ function start() {
     const a = p.at * Math.PI / 180, g = cell(p.color), toy = new T.Group();
     toy.position.y = .15;
     g.add(toy);
-    const c = { ...p, i, g, toy, dir: new T.Vector3(Math.cos(a), 0, -Math.sin(a)), lift: 0, show: 1, move: p.build(toy), src: $(`[data-id="${p.id}"]`) };
+    const c = { ...p, i, g, toy, dir: new T.Vector3(Math.cos(a), 0, -Math.sin(a)), lift: 0, show: 1, move: null, src: null };
     bake(g);
     g.traverse(o => { o.userData.cell = c; });
     return c;
@@ -324,11 +358,8 @@ function start() {
   /* 공개 설정: 숨긴 프로젝트의 칸은 비워 둡니다. */
   const isOpen = c => !!c.src && !c.src.closest("[hidden], .off");
   for (const c of cells) {
-    if (!c.src) continue;
-    c.title = $("h3", c.src).textContent;
     c.chip = document.createElement("button");
     c.chip.type = "button";
-    c.chip.textContent = c.title;
     c.chip.addEventListener("click", () => select(c));
     c.chip.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") hover(c); });
     c.chip.addEventListener("pointerleave", () => hover(null));
@@ -337,12 +368,24 @@ function start() {
     chips.append(c.chip);
   }
   function sync() {
+    if (picked) select(null);
     for (const c of cells) {
+      c.src = $(`[data-cell="${c.slot}"]`);
+      const name = c.src ? c.src.dataset.toy || "book" : "";
+      if (name !== c.name) {
+        c.name = name;
+        c.toy.traverse(o => o.geometry?.dispose());
+        c.toy.clear();
+        c.move = name ? (TOYS[name] || book)(c.toy) : null;
+        bake(c.toy);
+        c.toy.traverse(o => { o.userData.cell = c; });
+      }
       c.open = isOpen(c);
       c.toy.visible = c.open;
-      if (c.chip) c.chip.hidden = !c.open;
+      c.title = c.src ? $("h3", c.src).textContent.trim() : "";
+      c.chip.textContent = c.title;
+      c.chip.hidden = !c.open;
     }
-    if (picked && !picked.open) select(null);
     draw();
   }
 
@@ -363,7 +406,7 @@ function start() {
     shift();
     hero.classList.toggle("picked", !!c);
     panel.hidden = !c;
-    for (const k of cells) k.chip?.setAttribute("aria-pressed", k === c);
+    for (const k of cells) k.chip.setAttribute("aria-pressed", k === c);
     if (c) {
       const link = $("h3 a", c.src);
       $("h2", panel).textContent = c.title;
@@ -465,7 +508,7 @@ function start() {
       c.g.scale.setScalar(Math.max(.001, grow * c.show));
       c.g.visible = c.show > .02;
       c.g.rotation.set(p * c.dir.z * .8, 0, -p * c.dir.x * .8);
-      if (c.open) c.move(t + c.i * 1.3);
+      if (c.open && c.move) c.move(t + c.i * 1.3);
     }
     middle.scale.setScalar(Math.max(.001, rest += ((picked ? 0 : 1) - rest) * ease(9)));
     middle.visible = rest > .02;

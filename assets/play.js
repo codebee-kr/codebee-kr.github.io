@@ -3,15 +3,24 @@
   const $ = (s, el = document) => el.querySelector(s);
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
 
-  for (const pic of document.querySelectorAll(".pic")) {
-    pic.addEventListener("pointermove", e => {
+  // 관리자가 카드를 새로 그려도 움직이도록 문서 전체에서 받습니다.
+  let tilted = null;
+  const flat = () => { tilted?.style.removeProperty("--rx"); tilted?.style.removeProperty("--ry"); tilted = null; };
+  document.addEventListener("pointermove", e => {
       if (e.pointerType !== "mouse" || calm.matches) return;
+      const pic = e.target.closest?.(".pic");
+      if (pic !== tilted) flat();
+      if (!pic) return;
+      tilted = pic;
       const r = pic.getBoundingClientRect();
       pic.style.setProperty("--ry", ((e.clientX - r.left) / r.width - .5) * 16 + "deg");
       pic.style.setProperty("--rx", (.5 - (e.clientY - r.top) / r.height) * 12 + "deg");
-    });
-    pic.addEventListener("pointerleave", () => { pic.style.removeProperty("--rx"); pic.style.removeProperty("--ry"); });
-  }
+  });
+
+  // 관리자 기능은 필요할 때만 내려받습니다. 주소 끝에 #admin을 붙여도 열립니다.
+  const admin = () => import("/assets/admin.js?v=4").then(m => m.open());
+  $("#adminbtn").addEventListener("click", admin);
+  if (location.hash === "#admin") admin();
 
   // 종이 인형 무대: 마우스가 있으면 마우스로, 없으면 스크롤로 시점이 움직입니다.
   const stage = $(".stage");

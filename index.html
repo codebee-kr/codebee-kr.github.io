@@ -1,11 +1,10 @@
 <!doctype html>
-<html lang="ko">
-<head>
+<html lang="ko"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CodeBee | 세상에 필요한 것을 코드에서 찾습니다</title>
 <meta name="description" content="제주에서 만드는 교육용 앱, 게임, 로봇 프로젝트를 소개합니다. 브라우저에서 바로 써 보거나 내려받을 수 있습니다.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' https://cdn.jsdelivr.net; font-src https://cdn.jsdelivr.net; img-src 'self' data:; connect-src https://api.github.com; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' https://cdn.jsdelivr.net; font-src https://cdn.jsdelivr.net; img-src 'self' data: blob:; connect-src https://api.github.com; object-src 'none'; base-uri 'none'">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#ffc61a">
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
@@ -20,10 +19,9 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/black-han-sans@5.2.5/400.css">
-<link rel="stylesheet" href="/assets/style.css">
-<script type="module" src="/assets/hive.js"></script>
-<script src="/assets/play.js" defer></script>
-<script src="/assets/admin.js" defer></script>
+<link rel="stylesheet" href="/assets/style.css?v=4">
+<script type="module" src="/assets/hive.js?v=4"></script>
+<script src="/assets/play.js?v=4" defer=""></script>
 </head>
 <body>
 <a class="skip" href="#main">본문으로 건너뛰기</a>
@@ -34,7 +32,7 @@
     <canvas id="hive" aria-hidden="true"></canvas>
     <header class="top">
       <a class="brand" href="/">
-        <svg viewBox="-29 -28 58 56" aria-hidden="true"><g stroke="#17130a" stroke-width="2.4" stroke-linejoin="round"><path fill="#ffc61a" d="M-8.6 -24.3l8.1 4.7v9.4l-8.1 4.7-8.1-4.7v-9.4z"/><path fill="#e8730c" d="M8.6 -24.3l8.1 4.7v9.4l-8.1 4.7-8.1-4.7v-9.4z"/><path fill="#ffc61a" d="M-17.2 -9.4l8.1 4.7v9.4l-8.1 4.7-8.1-4.7v-9.4z"/><path fill="#ffc61a" d="M17.2 -9.4l8.1 4.7v9.4l-8.1 4.7-8.1-4.7v-9.4z"/><path fill="#ffc61a" d="M-8.6 5.5l8.1 4.7v9.4l-8.1 4.7-8.1-4.7v-9.4z"/><path fill="#ffc61a" d="M8.6 5.5l8.1 4.7v9.4l-8.1 4.7-8.1-4.7v-9.4z"/><path fill="#17130a" d="M0 -9.4l8.1 4.7v9.4l-8.1 4.7-8.1-4.7v-9.4z"/></g></svg>
+        <svg viewBox="-29 -28 58 56" aria-hidden="true"><g stroke="#17130a" stroke-width="2.4" stroke-linejoin="round"><path fill="#ffc61a" d="M-8.6 -24.3l8.1 4.7v9.4l-8.1 4.7-8.1-4.7v-9.4z"></path><path fill="#e8730c" d="M8.6 -24.3l8.1 4.7v9.4l-8.1 4.7-8.1-4.7v-9.4z"></path><path fill="#ffc61a" d="M-17.2 -9.4l8.1 4.7v9.4l-8.1 4.7-8.1-4.7v-9.4z"></path><path fill="#ffc61a" d="M17.2 -9.4l8.1 4.7v9.4l-8.1 4.7-8.1-4.7v-9.4z"></path><path fill="#ffc61a" d="M-8.6 5.5l8.1 4.7v9.4l-8.1 4.7-8.1-4.7v-9.4z"></path><path fill="#ffc61a" d="M8.6 5.5l8.1 4.7v9.4l-8.1 4.7-8.1-4.7v-9.4z"></path><path fill="#17130a" d="M0 -9.4l8.1 4.7v9.4l-8.1 4.7-8.1-4.7v-9.4z"></path></g></svg>
         CodeBee
       </a>
       <nav aria-label="주요 메뉴">
@@ -45,10 +43,10 @@
       </nav>
     </header>
     <div class="intro">
-      <h1>세상에 필요한 것을 코드에서 찾습니다.</h1>
-      <p>제주에서 앱과 게임, 로봇을 만듭니다. 벌집 칸마다 직접 만든 것이 하나씩 들어 있습니다.</p>
+      <h1 data-edit="hero-title">세상에 필요한 것을 코드에서 찾습니다.</h1>
+      <p data-edit="hero-text">제주에서 앱과 게임, 로봇을 만듭니다. 벌집 칸마다 직접 만든 것이 하나씩 들어 있습니다.</p>
     </div>
-    <div id="panel" role="region" aria-label="고른 프로젝트" tabindex="-1" hidden>
+    <div id="panel" role="region" aria-label="고른 프로젝트" tabindex="-1" hidden="">
       <h2></h2>
       <p></p>
       <a href="/">바로 열기</a>
@@ -62,28 +60,28 @@
   </section>
 
   <section id="live" class="wrap" data-id="live">
-    <h2>바로 써 보기</h2>
-    <p class="lead">설치 없이 브라우저에서 열립니다.</p>
-    <div class="shots">
-      <article data-id="jeju-road">
+    <h2 data-edit="live-title">바로 써 보기</h2>
+    <p class="lead" data-edit="live-text">설치 없이 브라우저에서 열립니다.</p>
+    <div class="shots" data-list="live">
+      <article data-id="jeju-road" data-cell="2" data-toy="road">
         <a class="pic" href="/jeju-road/" tabindex="-1" aria-hidden="true"><img src="/assets/jeju-road.jpg" width="960" height="600" alt=""></a>
         <h3><a href="/jeju-road/">제주 도로 상황</a></h3>
         <p>눈 오는 날 어느 길이 막혔는지 지도에서 확인합니다. 소형·대형 차량 통제와 날씨, CCTV를 함께 보여 주는 비공식 페이지입니다.</p>
         <p class="meta"><a href="https://github.com/codebee-kr/jeju-road">소스 코드</a></p>
       </article>
-      <article data-id="monstar_play">
+      <article data-id="monstar_play" data-cell="1" data-toy="monstar">
         <a class="pic" href="/MonStar_play/" tabindex="-1" aria-hidden="true"><img src="/assets/monstar.jpg" width="960" height="600" alt=""></a>
         <h3><a href="/MonStar_play/">MonStar</a></h3>
         <p>아이가 미션을 해내면 보호자가 별을 줍니다. 그 별을 먹여 동물 친구를 키우는 3D 육성 게임 프로토타입입니다.</p>
         <p class="meta"><a href="https://github.com/codebee-kr/MonStar_play">저장소</a></p>
       </article>
-      <article data-id="rattlebattle-play">
+      <article data-id="rattlebattle-play" data-cell="3" data-toy="rattle">
         <a class="pic" href="/RattleBattle-play/" tabindex="-1" aria-hidden="true"><img src="/assets/rattlebattle.jpg" width="960" height="600" loading="lazy" alt=""></a>
         <h3><a href="/RattleBattle-play/">래틀배틀 · 래틀 코딩 스쿨</a></h3>
         <p>태엽 방울뱀으로 싸우는 3D 배틀 게임과, 코드로 로봇을 움직이며 30단계로 배우는 코딩 게임입니다.</p>
         <p class="meta"><a href="https://github.com/codebee-kr/RattleBattle-play">저장소</a></p>
       </article>
-      <article data-id="puttingrobot-viewer">
+      <article data-id="puttingrobot-viewer" data-cell="4" data-toy="putting">
         <a class="pic" href="/PuttingRobot-viewer/" tabindex="-1" aria-hidden="true"><img src="/assets/putting.jpg" width="960" height="600" loading="lazy" alt=""></a>
         <h3><a href="/PuttingRobot-viewer/">나무 퍼팅 로봇</a></h3>
         <p>나무로 만드는 골프 퍼팅 로봇을 3D로 돌려 보고, 구동 방식을 바꿔 가며 퍼팅을 시뮬레이션합니다.</p>
@@ -95,12 +93,12 @@
   <section class="now" data-id="rhythmtalk">
     <div class="wrap">
       <div>
-        <h2>RhythmTalk</h2>
-        <p class="state">비공개 개발 중</p>
+        <h2 data-edit="rhythm-title">RhythmTalk</h2>
+        <p class="state" data-edit="rhythm-state">비공개 개발 중</p>
       </div>
       <div>
-        <p class="big">말이 지나치게 빠르거나 불규칙해지는 속화증을 위한 안드로이드 앱입니다.</p>
-        <p>말더듬과 달리 잘 알려져 있지 않아, 자신이 해당되는지조차 모르는 경우가 많습니다. 국제 문헌 260여 건을 정리해 설계의 근거로 삼았고, 말속도와 함께 리듬의 불규칙성을 측정합니다.</p>
+        <p class="big" data-edit="rhythm-lead">말이 지나치게 빠르거나 불규칙해지는 속화증을 위한 안드로이드 앱입니다.</p>
+        <p data-edit="rhythm-text">말더듬과 달리 잘 알려져 있지 않아, 자신이 해당되는지조차 모르는 경우가 많습니다. 국제 문헌 260여 건을 정리해 설계의 근거로 삼았고, 말속도와 함께 리듬의 불규칙성을 측정합니다.</p>
         <div class="beat">
           <button type="button" id="tap">두드리기</button>
           <div id="bars" aria-hidden="true"></div>
@@ -112,13 +110,13 @@
   </section>
 
   <section id="tools" class="wrap" data-id="tools">
-    <h2>교실 도구</h2>
-    <p class="lead">수업과 학급 운영, 행사에서 쓰려고 만든 것들입니다.</p>
-    <ul class="list">
+    <h2 data-edit="tools-title">교실 도구</h2>
+    <p class="lead" data-edit="tools-text">수업과 학급 운영, 행사에서 쓰려고 만든 것들입니다.</p>
+    <ul class="list" data-list="tools">
       <li data-id="growthdiary"><h3><a href="https://github.com/codebee-kr/wellbeingdiary2-release/releases/latest">성장일기</a></h3><p>초개별화 맞춤교육을 위한 AI 도우미</p><span>Windows 설치 파일</span></li>
       <li data-id="2022curri"><h3><a href="https://github.com/codebee-kr/2022curri">초등 교육과정 MCP</a></h3><p>AI가 2022 개정 교육과정 성취기준 2,182개를 고시 원문으로 찾아 답하게 하는 서버</p><span>Python</span></li>
-      <li data-id="hamstersoccer"><h3><a href="https://github.com/codebee-kr/hamstersoccer2026">햄스터봇 AI 로봇축구</a></h3><p>천장 카메라로 경기장을 보며 햄스터봇 2대가 사람과 축구를 하는 프로그램</p><span>Windows 설치 파일</span></li>
-      <li data-id="candycrane"><h3><a href="https://github.com/codebee-kr/candycrane2026">사탕뽑기 로봇</a></h3><p>웹캠 앞 손동작으로 아두이노 크레인을 조종하는 프로그램</p><span>Windows 설치 파일</span></li>
+      <li data-id="hamstersoccer" data-cell="5" data-toy="soccer"><h3><a href="https://github.com/codebee-kr/hamstersoccer2026">햄스터봇 AI 로봇축구</a></h3><p>천장 카메라로 경기장을 보며 햄스터봇 2대가 사람과 축구를 하는 프로그램</p><span>Windows 설치 파일</span></li>
+      <li data-id="candycrane" data-cell="6" data-toy="crane"><h3><a href="https://github.com/codebee-kr/candycrane2026">사탕뽑기 로봇</a></h3><p>웹캠 앞 손동작으로 아두이노 크레인을 조종하는 프로그램</p><span>Windows 설치 파일</span></li>
       <li data-id="jest"><h3><a href="https://play.google.com/store/apps/details?id=kr.codebee.jest">JEST</a></h3><p>매번 같은 아이가 같은 자리에 서지 않도록 축구 포지션을 뽑아 주는 앱</p><span>Google Play</span></li>
       <li data-id="election"><h3><a href="https://github.com/codebee-kr/classapp_election">학급 선거</a></h3><p>교실에서 쓰는 디지털 선거 앱</p><span>Flutter</span></li>
       <li data-id="j-padlet"><h3><a href="https://github.com/codebee-kr/j-padlet">j-padlet</a></h3><p>제주교육용 패들렛</p><span>TypeScript</span></li>
@@ -130,8 +128,8 @@
 
   <section id="history" data-id="history">
     <div class="wrap">
-      <h2>걸어온 길</h2>
-      <p class="lead">예전 홈페이지 첫 화면에는 “코드를 배우면 보이는 새로운 세상!”이라고 적혀 있었습니다. 지금도 같은 길을 걷고 있습니다.</p>
+      <h2 data-edit="history-title">걸어온 길</h2>
+      <p class="lead" data-edit="history-text">예전 홈페이지 첫 화면에는 “코드를 배우면 보이는 새로운 세상!”이라고 적혀 있었습니다. 지금도 같은 길을 걷고 있습니다.</p>
       <div class="stage">
         <div class="set">
           <img class="c1" src="/assets/maker.webp" width="520" height="520" loading="lazy" alt="예전 홈페이지에 그려 넣은, 키보드를 두드리며 회로 기판을 치켜든 메이커 그림">
@@ -139,11 +137,11 @@
           <img class="c3" src="/assets/robot.webp" width="470" height="520" loading="lazy" alt="손을 흔드는 주황색 로봇 그림">
         </div>
       </div>
-      <ol class="past">
-        <li><h3>PIGPOTATO.net</h3><p>별명 ‘돼지감자’를 영어로 옮겨 주소로 쓴 홈페이지입니다.</p></li>
-        <li><h3>CODEME.KR</h3><p>‘메이커를 위한 컴퓨팅’을 내걸고 컴퓨터 과학 이야기, 코딩, 메이킹을 나눴습니다. 벌집 한가운데 로봇이 이때 그린 캐릭터입니다.</p></li>
-        <li><h3>CT21.NET</h3><p>창의컴퓨팅연구회 활동입니다. 2012년부터 2014년 1월까지 다섯 기에 걸쳐 도내 초등학생과 스크래치, 알고리즘을 배웠고, 아두이노와 스크래치를 잇는 에듀이노를 만들었습니다.</p></li>
-        <li><h3>CODEBEE</h3><p>맥셀(MeXEL)과 앱을 내놓고, 유튜브에서 파이게임과 아두이노, 마이크로비트 만들기를 나눕니다.</p><a href="https://www.youtube.com/@CodeBeeKr/videos">강의 영상 보기</a></li>
+      <ol class="past" data-list="history">
+        <li data-id="h-pigpotato"><h3>PIGPOTATO.net</h3><p>별명 ‘돼지감자’를 영어로 옮겨 주소로 쓴 홈페이지입니다.</p></li>
+        <li data-id="h-codeme"><h3>CODEME.KR</h3><p>‘메이커를 위한 컴퓨팅’을 내걸고 컴퓨터 과학 이야기, 코딩, 메이킹을 나눴습니다. 벌집 한가운데 로봇이 이때 그린 캐릭터입니다.</p></li>
+        <li data-id="h-ct21"><h3>CT21.NET</h3><p>창의컴퓨팅연구회 활동입니다. 2012년부터 2014년 1월까지 다섯 기에 걸쳐 도내 초등학생과 스크래치, 알고리즘을 배웠고, 아두이노와 스크래치를 잇는 에듀이노를 만들었습니다.</p></li>
+        <li data-id="h-codebee"><h3>CODEBEE</h3><p>맥셀(MeXEL)과 앱을 내놓고, 유튜브에서 파이게임과 아두이노, 마이크로비트 만들기를 나눕니다.</p><a href="https://www.youtube.com/@CodeBeeKr/videos">강의 영상 보기</a></li>
       </ol>
     </div>
   </section>
@@ -151,22 +149,25 @@
 
 <footer>
   <div class="wrap" id="contact" data-id="contact">
-    <h2>필요한 것이 있다면 알려 주세요</h2>
-    <p class="links">
-      <a href="mailto:code.ssu@gmail.com">code.ssu@gmail.com</a>
-      <a href="https://github.com/codebee-kr">GitHub</a>
-      <a href="https://www.youtube.com/@CodeBeeKr">YouTube</a>
-      <a href="https://codessu.notion.site/codebee">Notion 자료 모음</a>
-    </p>
+    <h2 data-edit="contact-title">필요한 것이 있다면 알려 주세요</h2>
+    <ul class="links" data-list="links">
+      <li data-id="l-mail"><a href="mailto:code.ssu@gmail.com">code.ssu@gmail.com</a></li>
+      <li data-id="l-github"><a href="https://github.com/codebee-kr">GitHub</a></li>
+      <li data-id="l-youtube"><a href="https://www.youtube.com/@CodeBeeKr">YouTube</a></li>
+      <li data-id="l-notion"><a href="https://codessu.notion.site/codebee">Notion 자료 모음</a></li>
+    </ul>
   </div>
   <div class="wrap fine">
-    <p>CodeBee, 제주</p>
+    <p data-edit="footer-text">CodeBee, 제주</p>
     <button type="button" id="adminbtn">관리자</button>
   </div>
 </footer>
 
-<div id="adminbar" role="region" aria-label="관리자 모드" hidden>
+<div id="adminbar" role="region" aria-label="관리자 모드" hidden="">
   <p role="status"></p>
+  <button type="button" id="adminsave" disabled="">저장하기</button>
+  <button type="button" id="adminundo" disabled="">변경 취소</button>
+  <button type="button" id="adminset">페이지 설정</button>
   <button type="button" id="adminexit">보기 모드로</button>
   <button type="button" id="adminlogout">로그아웃</button>
 </div>
@@ -175,16 +176,19 @@
   <form>
     <h2 id="login-title">관리자 로그인</h2>
     <p>이 홈페이지 저장소에 쓸 수 있는 GitHub 토큰을 넣어 주세요. <a href="https://github.com/settings/personal-access-tokens/new?name=codebee-admin&amp;target_name=codebee-kr&amp;contents=write" target="_blank" rel="noopener">토큰 만들기</a></p>
-    <input class="user" name="username" autocomplete="username" value="codebee-admin" tabindex="-1" aria-hidden="true" readonly>
+    <input class="user" name="username" autocomplete="username" value="codebee-admin" tabindex="-1" aria-hidden="true" readonly="">
     <label for="token">GitHub 토큰</label>
-    <input id="token" name="token" type="password" autocomplete="current-password" required>
+    <input id="token" name="token" type="password" autocomplete="current-password" required="">
     <label class="check"><input type="checkbox" name="remember"> 이 기기에서 로그인 유지</label>
     <p class="error" role="alert"></p>
     <div class="actions">
-      <button type="button" data-close>취소</button>
+      <button type="button" data-close="">취소</button>
       <button type="submit">로그인</button>
     </div>
   </form>
 </dialog>
-</body>
-</html>
+
+<dialog id="editor" aria-labelledby="editor-title"></dialog>
+
+
+</body></html>
