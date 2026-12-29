@@ -19,29 +19,29 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/black-han-sans@5.2.5/400.css">
-<link rel="stylesheet" href="/assets/style.css?v=4">
-<script type="module" src="/assets/hive.js?v=4"></script>
-<script src="/assets/play.js?v=4" defer=""></script>
+<link rel="stylesheet" href="/assets/style.css?v=5">
+<script type="module" src="/assets/world.js?v=5"></script>
+<script src="/assets/play.js?v=5" defer=""></script>
 </head>
 <body>
 <a class="skip" href="#main">본문으로 건너뛰기</a>
 
+<canvas id="world" aria-hidden="true"></canvas>
+<header class="top">
+  <a class="brand" href="/">
+    <svg viewBox="-29 -28 58 56" aria-hidden="true"><g stroke="#17130a" stroke-width="2.4" stroke-linejoin="round"><path fill="#ffc61a" d="M-8.6 -24.3l8.1 4.7v9.4l-8.1 4.7-8.1-4.7v-9.4z"></path><path fill="#e8730c" d="M8.6 -24.3l8.1 4.7v9.4l-8.1 4.7-8.1-4.7v-9.4z"></path><path fill="#ffc61a" d="M-17.2 -9.4l8.1 4.7v9.4l-8.1 4.7-8.1-4.7v-9.4z"></path><path fill="#ffc61a" d="M17.2 -9.4l8.1 4.7v9.4l-8.1 4.7-8.1-4.7v-9.4z"></path><path fill="#ffc61a" d="M-8.6 5.5l8.1 4.7v9.4l-8.1 4.7-8.1-4.7v-9.4z"></path><path fill="#ffc61a" d="M8.6 5.5l8.1 4.7v9.4l-8.1 4.7-8.1-4.7v-9.4z"></path><path fill="#17130a" d="M0 -9.4l8.1 4.7v9.4l-8.1 4.7-8.1-4.7v-9.4z"></path></g></svg>
+    CodeBee
+  </a>
+  <nav aria-label="주요 메뉴">
+    <a href="#live" data-nav="live">바로 써 보기</a>
+    <a href="#tools" data-nav="tools">교실 도구</a>
+    <a href="#history" data-nav="history">걸어온 길</a>
+    <a href="#contact" data-nav="contact">연락</a>
+  </nav>
+</header>
 
 <main id="main">
   <section class="hero">
-    <canvas id="hive" aria-hidden="true"></canvas>
-    <header class="top">
-      <a class="brand" href="/">
-        <svg viewBox="-29 -28 58 56" aria-hidden="true"><g stroke="#17130a" stroke-width="2.4" stroke-linejoin="round"><path fill="#ffc61a" d="M-8.6 -24.3l8.1 4.7v9.4l-8.1 4.7-8.1-4.7v-9.4z"></path><path fill="#e8730c" d="M8.6 -24.3l8.1 4.7v9.4l-8.1 4.7-8.1-4.7v-9.4z"></path><path fill="#ffc61a" d="M-17.2 -9.4l8.1 4.7v9.4l-8.1 4.7-8.1-4.7v-9.4z"></path><path fill="#ffc61a" d="M17.2 -9.4l8.1 4.7v9.4l-8.1 4.7-8.1-4.7v-9.4z"></path><path fill="#ffc61a" d="M-8.6 5.5l8.1 4.7v9.4l-8.1 4.7-8.1-4.7v-9.4z"></path><path fill="#ffc61a" d="M8.6 5.5l8.1 4.7v9.4l-8.1 4.7-8.1-4.7v-9.4z"></path><path fill="#17130a" d="M0 -9.4l8.1 4.7v9.4l-8.1 4.7-8.1-4.7v-9.4z"></path></g></svg>
-        CodeBee
-      </a>
-      <nav aria-label="주요 메뉴">
-        <a href="#live" data-nav="live">바로 써 보기</a>
-        <a href="#tools" data-nav="tools">교실 도구</a>
-        <a href="#history" data-nav="history">걸어온 길</a>
-        <a href="#contact" data-nav="contact">연락</a>
-      </nav>
-    </header>
     <div class="intro">
       <h1 data-edit="hero-title">세상에 필요한 것을 코드에서 찾습니다.</h1>
       <p data-edit="hero-text">제주에서 앱과 게임, 로봇을 만듭니다. 벌집 칸마다 직접 만든 것이 하나씩 들어 있습니다.</p>
@@ -60,8 +60,10 @@
   </section>
 
   <section id="live" class="wrap" data-id="live">
-    <h2 data-edit="live-title">바로 써 보기</h2>
-    <p class="lead" data-edit="live-text">설치 없이 브라우저에서 열립니다.</p>
+    <div class="card head">
+      <h2 data-edit="live-title">바로 써 보기</h2>
+      <p class="lead" data-edit="live-text">설치 없이 브라우저에서 열립니다.</p>
+    </div>
     <div class="shots" data-list="live">
       <article data-id="jeju-road" data-cell="2" data-toy="road">
         <a class="pic" href="/jeju-road/" tabindex="-1" aria-hidden="true"><img src="/assets/jeju-road.jpg" width="960" height="600" alt=""></a>
@@ -91,7 +93,7 @@
   </section>
 
   <section class="now" data-id="rhythmtalk">
-    <div class="wrap">
+    <div class="wrap card">
       <div>
         <h2 data-edit="rhythm-title">RhythmTalk</h2>
         <p class="state" data-edit="rhythm-state">비공개 개발 중</p>
@@ -109,25 +111,27 @@
     </div>
   </section>
 
-  <section id="tools" class="wrap" data-id="tools">
+  <section id="tools" data-id="tools">
+    <div class="wrap card">
     <h2 data-edit="tools-title">교실 도구</h2>
     <p class="lead" data-edit="tools-text">수업과 학급 운영, 행사에서 쓰려고 만든 것들입니다.</p>
     <ul class="list" data-list="tools">
-      <li data-id="growthdiary"><h3><a href="https://github.com/codebee-kr/wellbeingdiary2-release/releases/latest">성장일기</a></h3><p>초개별화 맞춤교육을 위한 AI 도우미</p><span>Windows 설치 파일</span></li>
-      <li data-id="2022curri"><h3><a href="https://github.com/codebee-kr/2022curri">초등 교육과정 MCP</a></h3><p>AI가 2022 개정 교육과정 성취기준 2,182개를 고시 원문으로 찾아 답하게 하는 서버</p><span>Python</span></li>
+      <li data-id="growthdiary" data-toy="chart"><h3><a href="https://github.com/codebee-kr/wellbeingdiary2-release/releases/latest">성장일기</a></h3><p>초개별화 맞춤교육을 위한 AI 도우미</p><span>Windows 설치 파일</span></li>
+      <li data-id="2022curri" data-toy="book"><h3><a href="https://github.com/codebee-kr/2022curri">초등 교육과정 MCP</a></h3><p>AI가 2022 개정 교육과정 성취기준 2,182개를 고시 원문으로 찾아 답하게 하는 서버</p><span>Python</span></li>
       <li data-id="hamstersoccer" data-cell="5" data-toy="soccer"><h3><a href="https://github.com/codebee-kr/hamstersoccer2026">햄스터봇 AI 로봇축구</a></h3><p>천장 카메라로 경기장을 보며 햄스터봇 2대가 사람과 축구를 하는 프로그램</p><span>Windows 설치 파일</span></li>
       <li data-id="candycrane" data-cell="6" data-toy="crane"><h3><a href="https://github.com/codebee-kr/candycrane2026">사탕뽑기 로봇</a></h3><p>웹캠 앞 손동작으로 아두이노 크레인을 조종하는 프로그램</p><span>Windows 설치 파일</span></li>
-      <li data-id="jest"><h3><a href="https://play.google.com/store/apps/details?id=kr.codebee.jest">JEST</a></h3><p>매번 같은 아이가 같은 자리에 서지 않도록 축구 포지션을 뽑아 주는 앱</p><span>Google Play</span></li>
-      <li data-id="election"><h3><a href="https://github.com/codebee-kr/classapp_election">학급 선거</a></h3><p>교실에서 쓰는 디지털 선거 앱</p><span>Flutter</span></li>
-      <li data-id="j-padlet"><h3><a href="https://github.com/codebee-kr/j-padlet">j-padlet</a></h3><p>제주교육용 패들렛</p><span>TypeScript</span></li>
-      <li data-id="jejuai"><h3><a href="https://github.com/codebee-kr/JEJUAI_V2">제주교육 AI 플랫폼</a></h3><p>제주교육을 위한 AI 플랫폼 테스트 버전</p><span>TypeScript</span></li>
-      <li data-id="boggleboggle"><h3><a href="https://github.com/codebee-kr/BoggleBoggle">BoggleBoggle</a></h3><p>문해력 향상 웹앱</p><span>웹</span></li>
-      <li data-id="mexel"><h3><a href="https://github.com/codebee-kr/MeXEL">MeXEL</a></h3><p>여러 엑셀 파일을 하나로 합치는 프로그램</p><span>Python, Windows</span></li>
+      <li data-id="jest" data-toy="phone"><h3><a href="https://play.google.com/store/apps/details?id=kr.codebee.jest">JEST</a></h3><p>매번 같은 아이가 같은 자리에 서지 않도록 축구 포지션을 뽑아 주는 앱</p><span>Google Play</span></li>
+      <li data-id="election" data-toy="vote"><h3><a href="https://github.com/codebee-kr/classapp_election">학급 선거</a></h3><p>교실에서 쓰는 디지털 선거 앱</p><span>Flutter</span></li>
+      <li data-id="j-padlet" data-toy="board"><h3><a href="https://github.com/codebee-kr/j-padlet">j-padlet</a></h3><p>제주교육용 패들렛</p><span>TypeScript</span></li>
+      <li data-id="jejuai" data-toy="monstar"><h3><a href="https://github.com/codebee-kr/JEJUAI_V2">제주교육 AI 플랫폼</a></h3><p>제주교육을 위한 AI 플랫폼 테스트 버전</p><span>TypeScript</span></li>
+      <li data-id="boggleboggle" data-toy="blocks"><h3><a href="https://github.com/codebee-kr/BoggleBoggle">BoggleBoggle</a></h3><p>문해력 향상 웹앱</p><span>웹</span></li>
+      <li data-id="mexel" data-toy="chart"><h3><a href="https://github.com/codebee-kr/MeXEL">MeXEL</a></h3><p>여러 엑셀 파일을 하나로 합치는 프로그램</p><span>Python, Windows</span></li>
     </ul>
+    </div>
   </section>
 
   <section id="history" data-id="history">
-    <div class="wrap">
+    <div class="wrap card">
       <h2 data-edit="history-title">걸어온 길</h2>
       <p class="lead" data-edit="history-text">예전 홈페이지 첫 화면에는 “코드를 배우면 보이는 새로운 세상!”이라고 적혀 있었습니다. 지금도 같은 길을 걷고 있습니다.</p>
       <div class="stage">
@@ -144,10 +148,16 @@
         <li data-id="h-codebee"><h3>CODEBEE</h3><p>맥셀(MeXEL)과 앱을 내놓고, 유튜브에서 파이게임과 아두이노, 마이크로비트 만들기를 나눕니다.</p><a href="https://www.youtube.com/@CodeBeeKr/videos">강의 영상 보기</a></li>
       </ol>
     </div>
+    <div class="wrap card" id="works">
+      <h2 data-edit="works-title">쓴 책과 논문</h2>
+      <ul class="list" data-list="works">
+      </ul>
+    </div>
   </section>
 </main>
 
 <footer>
+  <div class="card">
   <div class="wrap" id="contact" data-id="contact">
     <h2 data-edit="contact-title">필요한 것이 있다면 알려 주세요</h2>
     <ul class="links" data-list="links">
@@ -160,6 +170,7 @@
   <div class="wrap fine">
     <p data-edit="footer-text">CodeBee, 제주</p>
     <button type="button" id="adminbtn">관리자</button>
+  </div>
   </div>
 </footer>
 

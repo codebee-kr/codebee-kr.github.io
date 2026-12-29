@@ -18,7 +18,7 @@
   });
 
   // 관리자 기능은 필요할 때만 내려받습니다. 주소 끝에 #admin을 붙여도 열립니다.
-  const admin = () => import("/assets/admin.js?v=4").then(m => m.open());
+  const admin = () => import("/assets/admin.js?v=5").then(m => m.open());
   $("#adminbtn").addEventListener("click", admin);
   if (location.hash === "#admin") admin();
 
@@ -45,6 +45,7 @@
     if (last && now - last < 2500) gaps.push(now - last); else gaps = [];
     last = now;
     gaps = gaps.slice(-12);
+    document.dispatchEvent(new CustomEvent("codebee:beat", { detail: gaps }));   // 언덕의 빛기둥도 같은 높이로
     const top = Math.max(...gaps, 1);
     bars.replaceChildren(...gaps.map(g => {
       const b = document.createElement("i");

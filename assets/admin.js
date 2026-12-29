@@ -11,11 +11,12 @@ const bar = $("#adminbar"), status = $("p", bar), editor = $("#editor");
 const saveBtn = $("#adminsave"), undoBtn = $("#adminundo");
 
 const SLOTS = { 1: "왼쪽 위", 2: "오른쪽 위", 3: "오른쪽", 4: "오른쪽 아래", 5: "왼쪽 아래", 6: "왼쪽" };
-const TOYS = { book: "펼친 책", phone: "스마트폰", chart: "막대그래프", road: "제주 섬과 자동차", monstar: "동물 친구와 별", rattle: "방울뱀", putting: "퍼팅 로봇", soccer: "로봇축구", crane: "뽑기 기계" };
+const TOYS = { book: "펼친 책", phone: "스마트폰", chart: "막대그래프", road: "제주 섬과 자동차", monstar: "동물 친구와 별", rattle: "방울뱀", putting: "퍼팅 로봇", soccer: "로봇축구", crane: "뽑기 기계", vote: "투표함", board: "쪽지 게시판", blocks: "블록" };
 const LISTS = {
   live: { name: "프로젝트", tag: "article", fields: ["title", "url", "desc", "image", "moreText", "moreUrl", "cell", "toy"] },
   tools: { name: "도구", tag: "li", fields: ["title", "url", "desc", "kind", "cell", "toy"] },
   history: { name: "기록", tag: "li", fields: ["title", "desc", "moreText", "moreUrl"] },
+  works: { name: "책·논문", tag: "li", fields: ["title", "workKind", "source", "year", "workUrl"] },
   links: { name: "링크", tag: "li", fields: ["title", "url"] },
 };
 
@@ -262,20 +263,26 @@ const FIELDS = {
   url: { label: "링크 주소", required: true, url: true, hint: "https://로 시작하는 주소, /로 시작하는 이 사이트 안 주소, mailto:메일주소" },
   desc: { label: "설명", area: true, required: true },
   kind: { label: "오른쪽에 적을 종류", hint: "예: Windows 설치 파일, Google Play, 웹" },
+  workKind: { label: "종류", select: () => ["책", "논문", "보고서", "교재"].map(x => [x, x]) },
+  source: { label: "출판사나 학술지, 함께 쓴 사람", hint: "예: ○○출판사, 공저" },
+  year: { label: "나온 해", hint: "예: 2019" },
+  workUrl: { label: "소개 페이지 주소", url: true, hint: "서점이나 논문 검색 페이지 주소입니다. 비워 두어도 됩니다." },
   image: { label: "화면 사진", image: true, hint: "가로 960, 세로 600 비율로 가운데를 잘라 넣습니다." },
   moreText: { label: "아래쪽 작은 링크 이름", hint: "비워 두면 링크를 넣지 않습니다." },
   moreUrl: { label: "아래쪽 작은 링크 주소", url: true },
-  cell: { label: "3D 벌집 칸", hint: "이미 찬 칸을 고르면 원래 있던 프로젝트가 벌집에서 빠집니다.",
+  cell: { label: "첫 화면 벌집 칸", hint: "이미 찬 칸을 고르면 원래 있던 프로젝트가 벌집에서 빠집니다.",
     select: () => [["", "넣지 않음"], ...Object.entries(SLOTS).map(([n, where]) => {
       const now = $(`[data-cell="${n}"]`, draft);
       return [n, where + (now ? ` (지금: ${nameOf(now)})` : " (비어 있음)")];
     })] },
-  toy: { label: "벌집 모형", select: () => Object.entries(TOYS) },
+  toy: { label: "3D 모형", select: () => Object.entries(TOYS) },
 };
 function readItem(list, item) {
   const link = $(list === "links" ? "a" : "h3 a", item);
   const more = list === "live" ? $(".meta a", item) : list === "history" ? $("a", item) : null;
+  const [workKind = "", year = ""] = list === "works" ? ($("span", item)?.textContent || "").split(", ") : [];
   return {
+    workKind: workKind || "책", year, source: $("p", item)?.textContent.trim() || "", workUrl: link?.getAttribute("href") || "",
     title: nameOf(item), url: link?.getAttribute("href") || "", desc: $("p:not(.meta)", item)?.textContent.trim() || "",
     kind: $("span", item)?.textContent || "", image: $("img", item)?.getAttribute("src") || "",
     moreText: more?.textContent || "", moreUrl: more?.getAttribute("href") || "",
@@ -299,18 +306,19 @@ function writeItem(list, item, v) {
     kids = [pic, make("h3", a(v.url, v.title)), make("p", v.desc), meta];
   } else if (list === "tools") kids = [make("h3", a(v.url, v.title)), make("p", v.desc), make("span", v.kind)];
   else if (list === "history") kids = [make("h3", v.title), make("p", v.desc), more];
+  else if (list === "works") kids = [make("h3", v.workUrl ? a(v.workUrl, v.title) : v.title), v.source ? make("p", v.source) : null, make("span", [v.workKind, v.year].filter(Boolean).join(", "))];
   else kids = [a(v.url, v.title)];
   item.replaceChildren(...kids.filter(Boolean).flatMap(k => ["\n        ", k]), "\n      ");
   if (!LISTS[list].fields.includes("cell")) return;
   if (v.cell) {
-    for (const other of $$(`[data-cell="${v.cell}"]`, draft)) if (other !== item) { delete other.dataset.cell; delete other.dataset.toy; }
+    for (const other of $$(`[data-cell="${v.cell}"]`, draft)) if (other !== item) delete other.dataset.cell;
     item.dataset.cell = v.cell;
-    item.dataset.toy = v.toy;
-  } else { delete item.dataset.cell; delete item.dataset.toy; }
+  } else delete item.dataset.cell;
+  item.dataset.toy = v.toy;
 }
 function openItem(list, id) {
   const kind = LISTS[list], item = id && inDraft(id);
-  openEditor(item ? `${kind.name} 수정` : `${kind.name} 추가`, kind.fields.map(f => ({ key: f, ...FIELDS[f] })), item ? readItem(list, item) : { toy: "book" }, v => {
+  openEditor(item ? `${kind.name} 수정` : `${kind.name} 추가`, kind.fields.map(f => ({ key: f, ...FIELDS[f] })), item ? readItem(list, item) : { toy: "book", workKind: "책" }, v => {
     let target = item;
     if (!target) {
       target = draft.createElement(kind.tag);
