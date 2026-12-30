@@ -479,6 +479,12 @@ function start() {
       const face = v ? Math.atan2(dx, dz) : Math.atan2(camera.position.x - p.at.x, camera.position.z - p.at.y) - Math.sign(ox) * .25;
       p.yaw += Math.atan2(Math.sin(face - p.yaw), Math.cos(face - p.yaw)) * (still ? 1 : 1 - Math.exp(-dt * 8));
       if (!p.g.visible) continue;
+      if (lead && dogGoal && marks.length) {   // 강아지가 걸어가는 만큼 페이지도 함께 스크롤됩니다.
+        const atStop = clamp(-p.at.y / STEP, 0, stops.length - 1), i = Math.floor(atStop), k = atStop - i;
+        const center = j => j === 0 ? 0 : Math.max(0, marks[j][0] - H * (wide ? .5 : .62));
+        const to = center(i) + (center(Math.min(i + 1, stops.length - 1)) - center(i)) * k;
+        if (Math.abs(to - scrollY) > 2) scrollTo({ top: to, behavior: "instant" });
+      }
       const tickling = lead && performance.now() < tickleUntil;
       if (tickling) { p.act = "love"; p.left = Math.max(p.left, .5); }
       p.g.position.set(p.at.x, height(p.at.x, p.at.y) + .02 + (tickling ? Math.abs(Math.sin(performance.now() * .02)) * .18 : 0), p.at.y);
