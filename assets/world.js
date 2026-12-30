@@ -443,9 +443,16 @@ function start() {
         : near.kind === "contact" ? near : stops.find(q => q.kind === p.home);
       p.g.visible = !!s && (lead || s.i - seen < .5 && seen - s.i < 1.1);
       if (!s) continue;
-      const [ox, oz] = !lead && s.kind === "contact" ? END[p.key] : lead && (s.kind === "hero" && !wide ? [-1.9, 3.5] : LEAD[s.kind]) || p.spot;
-      const X = s.g.position.x + ox, Z = s.g.position.z + oz;
-      if (!p.at || still || p.stop !== s.i && !lead) p.at = new T.Vector2(X, Z);
+      const spotOf = q => !lead && q.kind === "contact" ? END[p.key] : lead && (q.kind === "hero" && !wide ? [-1.9, 3.5] : LEAD[q.kind]) || p.spot;
+      const [ox, oz] = spotOf(s);
+      let X = s.g.position.x + ox, Z = s.g.position.z + oz;
+      if (lead && !still) {                    // 강아지는 카메라가 지나는 길을 따라 함께 걸어갑니다.
+        const i = clamp(Math.floor(seen), 0, stops.length - 1), k = seen - i, A = stops[i], B = stops[Math.min(i + 1, stops.length - 1)];
+        const [ax, az] = spotOf(A), [bx, bz] = spotOf(B);
+        X = A.g.position.x + ax + (B.g.position.x + bx - A.g.position.x - ax) * k;
+        Z = A.g.position.z + az + (B.g.position.z + bz - A.g.position.z - az) * k;
+      }
+      if (!p.at || still) p.at = new T.Vector2(X, Z);
       p.stop = s.i;
       let dx = X - p.at.x, dz = Z - p.at.y, d = Math.hypot(dx, dz), v = 0, gait = "stand";
       if (d > 58) { p.at.y += dz * (1 - 40 / d); p.at.x = pathX(p.at.y); dx = X - p.at.x; dz = Z - p.at.y; d = Math.hypot(dx, dz); }
@@ -455,7 +462,7 @@ function start() {
           dx = pathX(z) - p.at.x;
           dz = z - p.at.y;
         }
-        v = clamp(d * 2.2, 1.7, 20);
+        v = clamp(d * 2.2, 1.7, 34);
         const l = Math.hypot(dx, dz) || 1, go = Math.min(v * dt, d);
         p.at.x += dx / l * go;
         p.at.y += dz / l * go;

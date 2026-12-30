@@ -59,6 +59,29 @@
       (wobble < .08 ? "아주 고른 리듬이네요." : wobble < .2 ? "조금씩 흔들리는 리듬이네요." : "들쭉날쭉한 리듬이네요.");
   });
 
+  // 상단 메뉴를 누르면 동물들이 걸어갈 시간을 주며 천천히 이동합니다.
+  let travelling = 0;
+  const stopTravel = () => { cancelAnimationFrame(travelling); travelling = 0; };
+  addEventListener("wheel", stopTravel, { passive: true });
+  addEventListener("touchstart", stopTravel, { passive: true });
+  for (const a of document.querySelectorAll('nav a[href^="#"]')) a.addEventListener("click", e => {
+    const target = $(a.getAttribute("href"));
+    if (!target || calm.matches) return;
+    e.preventDefault();
+    history.pushState(null, "", a.getAttribute("href"));
+    const margin = parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
+    const from = scrollY, to = Math.max(0, target.getBoundingClientRect().top + scrollY - margin);
+    if (Math.abs(to - from) < 4) return;
+    const start = performance.now(), span = Math.min(3400, Math.max(1200, Math.abs(to - from) * .55));
+    stopTravel();
+    const step = now => {
+      const k = Math.min(1, (now - start) / span), ease = k < .5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2;
+      scrollTo({ top: from + (to - from) * ease, behavior: "instant" });
+      travelling = k < 1 ? requestAnimationFrame(step) : 0;
+    };
+    travelling = requestAnimationFrame(step);
+  });
+
   // 로고를 누르면 새로고침 없이, 왔던 길을 빠르게 거슬러 홈으로 돌아갑니다.
   let backtrace = 0;
   const stopBacktrace = () => { cancelAnimationFrame(backtrace); backtrace = 0; };
