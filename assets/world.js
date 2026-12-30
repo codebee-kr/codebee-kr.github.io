@@ -464,7 +464,7 @@ function start() {
           dx = pathX(z) - p.at.x;
           dz = z - p.at.y;
         }
-        v = lead && dogGoal ? dogSpeed : clamp(d * 2.2, 1.7, 34);
+        v = lead && dogGoal ? (dogSpeed > 4 ? clamp(d * 1.2, 7.5, 18) : clamp(d * .6, 1.9, 8)) : clamp(d * 2.2, 1.7, 34);
         const l = Math.hypot(dx, dz) || 1, go = Math.min(v * dt, d);
         p.at.x += dx / l * go;
         p.at.y += dz / l * go;
