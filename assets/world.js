@@ -422,7 +422,7 @@ function start() {
 
   /* ---------- 동물 친구들 ---------- */
   const pals = [];
-  let dogGoal = null, dogSpeed = 1.9, tickleUntil = 0;   // 클릭한 곳으로 걷기·뛰기, 간지럽히기
+  let dogGoal = null, dogSpeed = 1.9, tickleUntil = 0, dogScrollStop = null;   // 클릭한 곳으로 걷기·뛰기, 간지럽히기
   const PALS = [                               // 처음 나오는 정거장 종류와 서 있는 자리
     ["dog-1", null, [-1.6, 3.3]], ["rabbit-1", "live", [3.7, .9]], ["hedgehog-1", "now", [1.9, 3.2]], ["hamster-1", "tools", [-2.3, 4.5]], ["cat-1", "history", [3.7, 2.4]],
   ];
@@ -479,11 +479,15 @@ function start() {
       const face = v ? Math.atan2(dx, dz) : Math.atan2(camera.position.x - p.at.x, camera.position.z - p.at.y) - Math.sign(ox) * .25;
       p.yaw += Math.atan2(Math.sin(face - p.yaw), Math.cos(face - p.yaw)) * (still ? 1 : 1 - Math.exp(-dt * 8));
       if (!p.g.visible) continue;
-      if (lead && dogGoal && marks.length) {   // 강아지가 걸어가는 만큼 페이지도 함께 스크롤됩니다.
-        const atStop = clamp(-p.at.y / STEP, 0, stops.length - 1), i = Math.floor(atStop), k = atStop - i;
-        const center = j => j === 0 ? 0 : Math.max(0, marks[j][0] - H * (wide ? .5 : .62));
-        const to = center(i) + (center(Math.min(i + 1, stops.length - 1)) - center(i)) * k;
-        if (Math.abs(to - scrollY) > 2) scrollTo({ top: to, behavior: "instant" });
+      if (lead && dogGoal && dogScrollStop !== null && marks.length) {
+        // 구간 안에서는 강아지만 움직이고, 중간 지점을 넘을 때 한 번만 다음 구간으로 스크롤합니다.
+        const goingDown = dogGoal.y < p.at.y;
+        const crossed = goingDown ? p.at.y < -(dogScrollStop - .5) * STEP : p.at.y > -(dogScrollStop + .5) * STEP;
+        if (crossed) {
+          const to = dogScrollStop === 0 ? 0 : Math.max(0, marks[dogScrollStop][0] - H * (wide ? .5 : .62));
+          travelTo(to, dogSpeed > 4 ? 700 : 1700);
+          dogScrollStop = null;
+        }
       }
       const tickling = lead && performance.now() < tickleUntil;
       if (tickling) { p.act = "love"; p.left = Math.max(p.left, .5); }
@@ -610,8 +614,9 @@ function start() {
   }
   function exploreGoal(e, g) {                 // 화면 위쪽 클릭은 다음 구간, 아래쪽 클릭은 이전 구간으로
     const r = e.clientY / H;
-    if (r > .34 && r < .72) return g;
+    if (r > .34 && r < .72) { dogScrollStop = null; return g; }
     const i = clamp(Math.round(want) + (r <= .34 ? 1 : -1), 0, stops.length - 1), q = stops[i];
+    dogScrollStop = i;
     const [ox, oz] = (q.kind === "hero" && !wide ? [-1.9, 3.5] : LEAD[q.kind]) || [-1.6, 3.3];
     return new T.Vector2(q.g.position.x + ox, q.g.position.z + oz);
   }
