@@ -482,7 +482,10 @@ function start() {
       if (lead && dogGoal && dogScrollStop !== null && marks.length) {
         // 구간 안에서는 강아지만 움직이고, 중간 지점을 넘을 때 한 번만 다음 구간으로 스크롤합니다.
         const goingDown = dogGoal.y < p.at.y;
-        const crossed = goingDown ? p.at.y < -(dogScrollStop - .5) * STEP : p.at.y > -(dogScrollStop + .5) * STEP;
+        const screen = new T.Vector3(p.at.x, height(p.at.x, p.at.y) + 1, p.at.y).project(camera);
+        const sx = screen.x * .5 + .5, sy = -screen.y * .5 + .5;
+        // 강아지가 화면 중앙 위쪽까지 가면 다음 메뉴로 넘어갑니다. 돌아올 때는 아래쪽까지 오면 넘어갑니다.
+        const crossed = goingDown ? sy < .32 && sx > .2 && sx < .8 : sy > .82 && sx > .2 && sx < .8;
         if (crossed) {
           const to = dogScrollStop === 0 ? 0 : Math.max(0, marks[dogScrollStop][0] - H * (wide ? .5 : .62));
           travelTo(to, dogSpeed > 4 ? 700 : 1700);
