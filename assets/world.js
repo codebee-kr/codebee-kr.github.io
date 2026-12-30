@@ -485,16 +485,21 @@ function start() {
       const face = v ? Math.atan2(dx, dz) : Math.atan2(camera.position.x - p.at.x, camera.position.z - p.at.y) - Math.sign(ox) * .25;
       p.yaw += Math.atan2(Math.sin(face - p.yaw), Math.cos(face - p.yaw)) * (still ? 1 : 1 - Math.exp(-dt * 8));
       if (!p.g.visible) continue;
-      if (lead && dogGoal && dogScrollStop !== null && marks.length) {
-        // 구간 안에서는 강아지만 움직이고, 중간 지점을 넘을 때 한 번만 다음 구간으로 스크롤합니다.
-        const goingDown = dogGoal.y < p.at.y;
+      if (lead && dogGoal && marks.length) {
+        // 구간 안에서는 강아지만 움직입니다. 화면 중앙 위쪽을 넘어가면 다음 메뉴로,
+        // 아래쪽까지 돌아오면 이전 메뉴로 한 번만 스크롤하고, 강아지도 그 구간 자리에 머뭅니다.
+        const goingDown = dogGoal.y < p.at.y - 1, goingUp = dogGoal.y > p.at.y + 1;
         const screen = new T.Vector3(p.at.x, height(p.at.x, p.at.y) + 1, p.at.y).project(camera);
         const sx = screen.x * .5 + .5, sy = -screen.y * .5 + .5;
-        // 강아지가 화면 중앙 위쪽까지 가면 다음 메뉴로 넘어갑니다. 돌아올 때는 아래쪽까지 오면 넘어갑니다.
-        const crossed = goingDown ? sy < .32 && sx > .2 && sx < .8 : sy > .82 && sx > .2 && sx < .8;
+        const crossed = goingDown ? sy < .38 && sx > .12 && sx < .88 : goingUp && sy > .85 && sx > .12 && sx < .88;
         if (crossed) {
-          const to = dogScrollStop === 0 ? 0 : Math.max(0, marks[dogScrollStop][0] - H * (wide ? .5 : .62));
-          travelTo(to, dogSpeed > 4 ? 700 : 1700);
+          const i = dogScrollStop !== null ? dogScrollStop
+            : clamp(Math.round(want) + (goingDown ? 1 : -1), 0, stops.length - 1);
+          if (i !== Math.round(want)) {
+            const q = stops[i], [qx, qz] = (q.kind === "hero" && !wide ? [-1.9, 3.5] : LEAD[q.kind]) || [-1.6, 3.3];
+            dogGoal = new T.Vector2(q.g.position.x + qx, q.g.position.z + qz);
+            travelTo(i === 0 ? 0 : Math.max(0, marks[i][0] - H * (wide ? .5 : .62)), dogSpeed > 4 ? 700 : 1700);
+          }
           dogScrollStop = null;
         }
       }
