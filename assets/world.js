@@ -491,7 +491,7 @@ function start() {
         const goingDown = dogGoal.y < p.at.y - 1, goingUp = dogGoal.y > p.at.y + 1;
         const screen = new T.Vector3(p.at.x, height(p.at.x, p.at.y) + 1, p.at.y).project(camera);
         const sx = screen.x * .5 + .5, sy = -screen.y * .5 + .5;
-        const crossed = goingDown ? sy < .38 && sx > .12 && sx < .88 : goingUp && sy > .85 && sx > .12 && sx < .88;
+        const crossed = goingDown ? sy < .5 && sx > .12 && sx < .88 : goingUp && sy > .85 && sx > .12 && sx < .88;
         if (crossed) {
           const i = dogScrollStop !== null ? dogScrollStop
             : clamp(Math.round(want) + (goingDown ? 1 : -1), 0, stops.length - 1);
@@ -588,10 +588,10 @@ function start() {
     if (!s) return null;
     const f = ray.intersectObject(s.g, true).find(h => h.object.visible && (h.object.userData.cell || h.object.userData.go));
     if (!f) return null;
-    if (f.object.userData.cell) return { cell: f.object.userData.cell };
+    if (f.object.userData.cell) return { cell: f.object.userData.cell, dist: f.distance };
     let o = f.object;
     while (o.parent !== s.g) o = o.parent;
-    return { go: f.object.userData.go, thing: o };
+    return { go: f.object.userData.go, thing: o, dist: f.distance };
   }
   const pointAt = h => {
     hover(h?.cell || null);
@@ -624,7 +624,9 @@ function start() {
     const f = land && ray.intersectObject(land.land, true)[0];
     if (!f) return null;
     const z = clamp(f.point.z, near().g.position.z - 34, near().g.position.z + 34);
-    return new T.Vector2(clamp(f.point.x, pathX(z) - 13, pathX(z) + 13), z);
+    const goal = new T.Vector2(clamp(f.point.x, pathX(z) - 13, pathX(z) + 13), z);
+    goal.dist = f.distance;
+    return goal;
   }
   function exploreGoal(e, g) {                 // 화면 위쪽 클릭은 다음 구간, 아래쪽 클릭은 이전 구간으로
     const r = e.clientY / H;
@@ -640,10 +642,12 @@ function start() {
       if (g === "dog") tickle();
       else {
         const h = hit(e);
-        if (h?.go) h.go.click();
+        // 벌집 칸보다 땅이 앞에 있으면 칸 선택이 아니라 강아지 이동으로 봅니다.
+        const groundFirst = g && (!h || g.dist < h.dist);
+        if (h?.go && !groundFirst) h.go.click();
         else {
-          if (near()?.kind === "hero") select(h?.cell?.open && h.cell !== picked ? h.cell : null);
-          if (g && !h?.cell) { dogGoal = exploreGoal(e, g); dogSpeed = 1.9; wake(); }   // 클릭한 곳으로 걷기
+          if (near()?.kind === "hero" && !groundFirst) select(h?.cell?.open && h.cell !== picked ? h.cell : null);
+          if (g && (groundFirst || !h?.cell)) { dogGoal = exploreGoal(e, g); dogSpeed = 1.9; wake(); }   // 클릭한 곳으로 걷기
         }
       }
     }
