@@ -560,6 +560,11 @@ function start() {
     for (const k of cells) k.chip.setAttribute("aria-pressed", k === c);
     if (c) {
       const link = linkOf(c.src);
+      if (c !== from) {   // 프로젝트를 눌러 본 횟수 세기 (가입 없는 카운터)
+        const repo = link.href.match(/github\.com\/codebee-kr\/([A-Za-z0-9_.-]+)/);
+        const slug = repo ? repo[1] : encodeURIComponent(c.title);
+        new Image().src = `https://hits.sh/codebee.kr/project/${slug}.svg`;
+      }
       const pic = $(".pic img", c.src), panelImg = $("#panel-img", panel);
       panelImg.hidden = !pic;
       if (pic) { panelImg.src = pic.src; panelImg.alt = ""; }
