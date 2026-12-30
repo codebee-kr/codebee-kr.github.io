@@ -471,7 +471,13 @@ function start() {
         gait = v > 4 ? "run" : v > 2 ? "trot" : "walk";
         p.act = "hello";
         p.left = 3.5;
-      } else if (lead && dogGoal) dogGoal = null;
+      } else if (lead && dogGoal) {
+        dogGoal = null;
+        if (dogScrollStop !== null && marks.length) {   // 도착했는데도 안 넘어갔으면 그때 넘깁니다.
+          travelTo(dogScrollStop === 0 ? 0 : Math.max(0, marks[dogScrollStop][0] - H * (wide ? .5 : .62)), 1200);
+          dogScrollStop = null;
+        }
+      }
       else if ((p.left -= dt) < 0) {
         p.act = p.act === "hello" || Math.random() < .5 ? "wait" : ["love", "hello", "bored"][Math.random() * 3 | 0];
         p.left = { wait: 7, love: 3.1, hello: 3.5, bored: 7.8 }[p.act];
