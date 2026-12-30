@@ -1,7 +1,7 @@
 // 아래쪽 섹션의 움직임: 화면 카드 기울이기, 종이 인형 무대, 리듬 두드리기
 {
   const $ = (s, el = document) => el.querySelector(s);
-  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  const calm = { matches: false, addEventListener() {} }; // 운영체제 움직임 줄이기 설정과 관계없이 동물들이 움직입니다.
 
   // 관리자가 카드를 새로 그려도 움직이도록 문서 전체에서 받습니다.
   let tilted = null;
