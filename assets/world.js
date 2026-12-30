@@ -492,7 +492,7 @@ function start() {
         const goingDown = dogGoal.y < p.at.y - 1, goingUp = dogGoal.y > p.at.y + 1;
         const screen = new T.Vector3(p.at.x, height(p.at.x, p.at.y) + 1, p.at.y).project(camera);
         const sx = screen.x * .5 + .5, sy = -screen.y * .5 + .5;
-        const crossed = goingDown ? sy < .5 && sx > .12 && sx < .88 : goingUp && sy > .85 && sx > .12 && sx < .88;
+        const crossed = goingDown ? sy < .58 && sx > .12 && sx < .88 : goingUp && sy > .85 && sx > .12 && sx < .88;
         if (crossed) {
           const i = dogScrollStop !== null ? dogScrollStop
             : clamp(Math.round(want) + (goingDown ? 1 : -1), 0, stops.length - 1);
@@ -637,7 +637,10 @@ function start() {
   function exploreGoal(e, g) {                 // 화면 위쪽 클릭은 다음 구간, 아래쪽 클릭은 이전 구간으로
     const r = e.clientY / H;
     if (r > .34 && r < .72) { dogScrollStop = null; return g; }
-    const i = clamp(Math.round(want) + (r <= .34 ? 1 : -1), 0, stops.length - 1), q = stops[i];
+    let dir = r <= .34 ? 1 : -1;
+    if (Math.round(want) === 0 && dir < 0) dir = 1;
+    if (Math.round(want) === stops.length - 1 && dir > 0) dir = -1;
+    const i = clamp(Math.round(want) + dir, 0, stops.length - 1), q = stops[i];
     dogScrollStop = i;
     const [ox, oz] = (q.kind === "hero" && !wide ? [-1.9, 3.5] : LEAD[q.kind]) || [-1.6, 3.3];
     return new T.Vector2(q.g.position.x + ox, q.g.position.z + oz);
@@ -723,8 +726,8 @@ function start() {
     const at = Math.round(want);
     if (at !== hashAt && stops[at]) {   // 주소 표시를 지금 구간에 맞춥니다(공유용).
       hashAt = at;
-      const id = stops[at].el.id;
-      history.replaceState(null, "", id && at > 0 ? `#${id}` : location.pathname);
+      const HASH = { live: "#live", tools: "#tools", history: "#history", works: "#works", contact: "#contact" };
+      history.replaceState(null, "", HASH[stops[at].kind] || location.pathname);
     }
   }
   function resize() {
