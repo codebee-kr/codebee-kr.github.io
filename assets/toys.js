@@ -286,7 +286,47 @@ function blocks(g) {
     b.rotation.y = Math.sin(t * .9 + i) * .25;
   });
 }
-const TOYS = { road, monstar, rattle, putting, soccer, crane, book, phone, chart, vote, board, blocks };
+// 스케치북 속 그림이 3D로 튀어나와 춤춥니다 (그림아 움직여라).
+function drawing(g) {
+  mesh(box(1.5, 1.6, .06), 0xfffaf0, 0, .84, -.48, g);
+  mesh(box(1.5, .1, .1), 0xd9402a, 0, 1.66, -.48, g);
+  const pencil = (w, h, x, y, turn = 0) => { mesh(box(w, h, .02), INK, x, y, -.44, g).rotation.z = turn; };
+  const ring = mesh(new T.TorusGeometry(.2, .025, 6, 24), INK, -.42, 1.24, -.44, g);
+  ring.scale.z = .5;
+  pencil(.035, .36, -.42, .86);
+  pencil(.4, .035, -.42, .9, .35);
+  pencil(.035, .34, -.52, .54, -.35);
+  pencil(.035, .34, -.32, .54, .35);
+  const kid = new T.Group(), SKIN = 0xffd3a8, RED = 0xe8452f, BLUE = 0x3a6fc4;
+  kid.position.set(.22, 0, .22);
+  g.add(kid);
+  mesh(tube(.17, .22, .42, 14), RED, 0, .56, 0, kid);
+  mesh(ball(.08, 10), 0xffd53d, 0, .58, .19, kid).scale.z = .4;
+  const head = new T.Group();
+  head.position.y = 1.02;
+  kid.add(head);
+  mesh(ball(.3), SKIN, 0, 0, 0, head);
+  mesh(ball(.31), 0x7a4a2b, 0, .07, -.05, head).scale.set(1, .92, .95);
+  for (const x of [-.1, .1]) mesh(ball(.04, 10), INK, x, -.02, .28, head);
+  const limb = (color, tip, x, y, len) => {
+    const l = new T.Group();
+    l.position.set(x, y, 0);
+    kid.add(l);
+    mesh(tube(.065, .06, len, 10), color, 0, -len / 2, 0, l);
+    mesh(ball(.085, 10), tip, 0, -len, 0, l);
+    return l;
+  };
+  const arms = [-1, 1].map(s => limb(SKIN, SKIN, s * .18, .72, .34)), legs = [-1, 1].map(s => limb(BLUE, INK, s * .1, .4, .3));
+  return t => {
+    const b = Math.sin(t * 5);
+    kid.position.y = .02 + Math.abs(b) * .12;
+    kid.rotation.y = Math.sin(t * 1.2) * .5;
+    head.rotation.z = b * .14;
+    arms.forEach((a, i) => { a.rotation.z = (i ? 1 : -1) * 2 + b * .6; });
+    legs.forEach((l, i) => { l.rotation.z = (i ? 1 : -1) * (.15 + Math.max(0, i ? b : -b) * .5); });
+  };
+}
+const TOYS = { drawing, road, monstar, rattle, putting, soccer, crane, book, phone, chart, vote, board, blocks };
 
 // 가운데 칸: 예전 홈페이지(CODEME.KR)에 손으로 그려 넣었던 주황 로봇
 function robot(g) {

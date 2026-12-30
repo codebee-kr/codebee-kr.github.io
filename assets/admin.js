@@ -11,7 +11,7 @@ const bar = $("#adminbar"), status = $("p", bar), editor = $("#editor");
 const saveBtn = $("#adminsave"), undoBtn = $("#adminundo");
 
 const SLOTS = { 1: "왼쪽 위", 2: "오른쪽 위", 3: "오른쪽", 4: "오른쪽 아래", 5: "왼쪽 아래", 6: "왼쪽" };
-const TOYS = { book: "펼친 책", phone: "스마트폰", chart: "막대그래프", road: "제주 섬과 자동차", monstar: "동물 친구와 별", rattle: "방울뱀", putting: "퍼팅 로봇", soccer: "로봇축구", crane: "뽑기 기계", vote: "투표함", board: "쪽지 게시판", blocks: "블록" };
+const TOYS = { book: "펼친 책", phone: "스마트폰", chart: "막대그래프", road: "제주 섬과 자동차", monstar: "동물 친구와 별", rattle: "방울뱀", putting: "퍼팅 로봇", soccer: "로봇축구", crane: "뽑기 기계", vote: "투표함", board: "쪽지 게시판", blocks: "블록", drawing: "스케치북과 춤추는 그림" };
 const LISTS = {
   live: { name: "프로젝트", tag: "article", fields: ["title", "url", "desc", "image", "moreText", "moreUrl", "cell", "toy"] },
   tools: { name: "도구", tag: "li", fields: ["title", "url", "desc", "kind", "moreText", "moreUrl", "cell", "toy"] },
