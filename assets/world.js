@@ -608,6 +608,13 @@ function start() {
     const z = clamp(f.point.z, near().g.position.z - 34, near().g.position.z + 34);
     return new T.Vector2(clamp(f.point.x, pathX(z) - 13, pathX(z) + 13), z);
   }
+  function exploreGoal(e, g) {                 // 화면 위쪽 클릭은 다음 구간, 아래쪽 클릭은 이전 구간으로
+    const r = e.clientY / H;
+    if (r > .34 && r < .72) return g;
+    const i = clamp(Math.round(want) + (r <= .34 ? 1 : -1), 0, stops.length - 1), q = stops[i];
+    const [ox, oz] = (q.kind === "hero" && !wide ? [-1.9, 3.5] : LEAD[q.kind]) || [-1.6, 3.3];
+    return new T.Vector2(q.g.position.x + ox, q.g.position.z + oz);
+  }
   canvas.addEventListener("pointerup", e => {
     if (dragging && !dragging.far) {
       const g = groundAt(e);
@@ -617,7 +624,7 @@ function start() {
         if (h?.go) h.go.click();
         else {
           if (near()?.kind === "hero") select(h?.cell?.open && h.cell !== picked ? h.cell : null);
-          if (g && !h?.cell) { dogGoal = g; dogSpeed = 1.9; wake(); }   // 클릭한 곳으로 걷기
+          if (g && !h?.cell) { dogGoal = exploreGoal(e, g); dogSpeed = 1.9; wake(); }   // 클릭한 곳으로 걷기
         }
       }
     }
@@ -626,7 +633,7 @@ function start() {
   canvas.addEventListener("dblclick", e => {
     const g = groundAt(e);
     if (g === "dog") tickle();
-    else if (g) { dogGoal = g; dogSpeed = 7.5; wake(); }               // 더블클릭한 곳으로 뛰기
+    else if (g) { dogGoal = exploreGoal(e, g); dogSpeed = 7.5; wake(); }               // 더블클릭한 곳으로 뛰기
   });
 
   // 키보드: 화살표 한 번은 걷듯 이동, 빠르게 두 번은 뛰듯 이동, Enter는 간지럽히기
