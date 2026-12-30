@@ -143,14 +143,14 @@ footer a:hover { color: var(--ink); text-decoration-thickness: 3px; }
   .top { padding: 10px 12px; }
   .brand { gap: 7px; padding: 6px 11px 6px 7px; font-size: 19px; }
   .brand svg { width: 29px; }
-  nav { padding-inline: 3px; font-size: 15px; }
+  nav { padding-inline: 10px; font-size: 15px; }
   nav a { padding: 10px 6px; white-space: nowrap; }
   .intro, #panel, .pick { width: 100%; }
   .intro, #panel { margin-top: 6px; }
   h1 { font-size: clamp(34px, 10vw, 60px); }
   .intro p, #panel p { margin-top: 10px; font-size: 17px; }
   #panel p { margin-bottom: 14px; }
-  .pick { margin-block: auto 16px; padding-top: 330px; }
+  .pick { margin-block: auto 20px; padding-top: 235px; }
   .picked .pick > p { visibility: hidden; }
   .pick button { font-size: 15px; padding: 6px 11px; }
   .flat .hero { background-position: center 70%; background-size: auto 44%; }

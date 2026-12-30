@@ -424,10 +424,10 @@ function start() {
   const pals = [];
   let dogGoal = null, dogSpeed = 1.9, tickleUntil = 0, dogScrollStop = null;   // 클릭한 곳으로 걷기·뛰기, 간지럽히기
   const PALS = [                               // 처음 나오는 정거장 종류와 서 있는 자리
-    ["dog-1", null, [-1.6, 3.3]], ["rabbit-1", "live", [3.7, .9]], ["hedgehog-1", "now", [1.9, 3.2]], ["hamster-1", "tools", [-2.3, 4.5]], ["cat-1", "history", [3.7, 2.4]],
+    ["dog-1", null, [-1.6, 3.3]], ["rabbit-1", "live", [3.7, .9]], ["hedgehog-1", "now", [1.9, 3.2]], ["hamster-1", "tools", [-2.3, 4.5]], ["cat-1", "history", [4.7, 2.4]],
   ];
   const END = { "rabbit-1": [2.4, .9], "hedgehog-1": [-1.1, 2.3], "hamster-1": [1.1, 2.3], "cat-1": [-2.6, .7] };
-  const LEAD = { hero: [-3.1, 3.1], tools: [1.2, 5.4], history: [.4, 8.2], works: [-3.3, 3.2] };
+  const LEAD = { hero: [-3.1, 3.1], tools: [1.2, 5.4], history: [-1.9, 7.6], works: [-3.3, 3.2] };
   function hire() {                            // 한 마리씩 차례로 빚습니다.
     const next = PALS[pals.length];
     if (!next) return;
@@ -435,6 +435,7 @@ function start() {
     a.root.scale.setScalar(a.size);
     g.add(a.root);
     a.tick(.016, "stand");
+    if (key === "dog-1") g.traverse(o => { if (o.material) { o.material = o.material.clone(); o.material.depthTest = false; o.renderOrder = 999; } });
     const p = { key, home, spot, a, g, at: null, yaw: 0, act: "hello", left: 3 };
     enter(g, () => { pals.push(p); setTimeout(hire, 350); });
   }
@@ -474,7 +475,7 @@ function start() {
       } else if (lead && dogGoal) {
         dogGoal = null;
         if (dogScrollStop !== null && marks.length) {   // 도착했는데도 안 넘어갔으면 그때 넘깁니다.
-          travelTo(dogScrollStop === 0 ? 0 : Math.max(0, marks[dogScrollStop][0] - H * (wide ? .5 : .62)), 1200);
+          travelTo(dogScrollStop === 0 ? 0 : tops[dogScrollStop], 1200);
           dogScrollStop = null;
         }
       }
@@ -498,7 +499,7 @@ function start() {
           if (i !== Math.round(want)) {
             const q = stops[i], [qx, qz] = (q.kind === "hero" && !wide ? [-1.9, 3.5] : LEAD[q.kind]) || [-1.6, 3.3];
             dogGoal = new T.Vector2(q.g.position.x + qx, q.g.position.z + qz);
-            travelTo(i === 0 ? 0 : Math.max(0, marks[i][0] - H * (wide ? .5 : .62)), dogSpeed > 4 ? 700 : 1700);
+            travelTo(i === 0 ? 0 : tops[i], dogSpeed > 4 ? 700 : 1700);
           }
           dogScrollStop = null;
         }
@@ -689,7 +690,7 @@ function start() {
     if (again) { travelTo(lastArrow.target, 650); lastArrow.at = 0; return; }   // 두 번 빠르게: 뛰기
     const dir = e.key === "ArrowDown" ? 1 : -1;
     const i = clamp(Math.round(want) + dir, 0, stops.length - 1);
-    const to = i === 0 ? 0 : Math.max(0, marks[i][0] - H * (wide ? .5 : .62));
+    const to = i === 0 ? 0 : tops[i];
     lastArrow = { key: e.key, at: now, target: to };
     travelTo(to, 2300);                                                          // 한 번: 걷기
   });
@@ -698,12 +699,13 @@ function start() {
   addEventListener("pointermove", e => { if (e.pointerType === "mouse") { lookTo.set(e.clientX / innerWidth * 2 - 1, e.clientY / innerHeight * 2 - 1); wake(); } }, { passive: true });
 
   /* ---------- 스크롤 위치를 정거장 번호로 ---------- */
-  let W = 1, H = 1, marks = [], seen = 0, want = 0;
+  let W = 1, H = 1, marks = [], tops = [], seen = 0, want = 0, hashAt = -1;
   function measure() {
     marks = stops.map(s => {
       const r = s.el.getBoundingClientRect(), t = r.top + scrollY, half = Math.min(r.height, H) / 2;
       return [t + half, t + r.height - half];
     });
+    tops = stops.map(s => Math.max(0, s.el.getBoundingClientRect().top + scrollY - 70));
     if (marks.length) marks[0] = [0, H * .5];
     readScroll();
     redraw();
@@ -718,6 +720,12 @@ function start() {
       if (c > a) want = i + smooth(a, Math.max(b, a + 1), c);
     }
     if (calm.matches) want = Math.round(want);
+    const at = Math.round(want);
+    if (at !== hashAt && stops[at]) {   // 주소 표시를 지금 구간에 맞춥니다(공유용).
+      hashAt = at;
+      const id = stops[at].el.id;
+      history.replaceState(null, "", id && at > 0 ? `#${id}` : location.pathname);
+    }
   }
   function resize() {
     W = innerWidth;
