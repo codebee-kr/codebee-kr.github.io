@@ -422,6 +422,7 @@ function start() {
 
   /* ---------- 동물 친구들 ---------- */
   const pals = [];
+  let dogGoal = null, dogSpeed = 1.9, tickleUntil = 0;   // 클릭한 곳으로 걷기·뛰기, 간지럽히기
   const PALS = [                               // 처음 나오는 정거장 종류와 서 있는 자리
     ["dog-1", null, [-1.6, 3.3]], ["rabbit-1", "live", [3.7, .9]], ["hedgehog-1", "now", [1.9, 3.2]], ["hamster-1", "tools", [-2.3, 4.5]], ["cat-1", "history", [3.7, 2.4]],
   ];
@@ -452,6 +453,7 @@ function start() {
         X = A.g.position.x + ax + (B.g.position.x + bx - A.g.position.x - ax) * k;
         Z = A.g.position.z + az + (B.g.position.z + bz - A.g.position.z - az) * k;
       }
+      if (lead && dogGoal) { X = dogGoal.x; Z = dogGoal.y; }
       if (!p.at || still) p.at = new T.Vector2(X, Z);
       p.stop = s.i;
       let dx = X - p.at.x, dz = Z - p.at.y, d = Math.hypot(dx, dz), v = 0, gait = "stand";
@@ -462,22 +464,26 @@ function start() {
           dx = pathX(z) - p.at.x;
           dz = z - p.at.y;
         }
-        v = clamp(d * 2.2, 1.7, 34);
+        v = lead && dogGoal ? dogSpeed : clamp(d * 2.2, 1.7, 34);
         const l = Math.hypot(dx, dz) || 1, go = Math.min(v * dt, d);
         p.at.x += dx / l * go;
         p.at.y += dz / l * go;
         gait = v > 4 ? "run" : v > 2 ? "trot" : "walk";
         p.act = "hello";
         p.left = 3.5;
-      } else if ((p.left -= dt) < 0) {
+      } else if (lead && dogGoal) dogGoal = null;
+      else if ((p.left -= dt) < 0) {
         p.act = p.act === "hello" || Math.random() < .5 ? "wait" : ["love", "hello", "bored"][Math.random() * 3 | 0];
         p.left = { wait: 7, love: 3.1, hello: 3.5, bored: 7.8 }[p.act];
       }
       const face = v ? Math.atan2(dx, dz) : Math.atan2(camera.position.x - p.at.x, camera.position.z - p.at.y) - Math.sign(ox) * .25;
       p.yaw += Math.atan2(Math.sin(face - p.yaw), Math.cos(face - p.yaw)) * (still ? 1 : 1 - Math.exp(-dt * 8));
       if (!p.g.visible) continue;
-      p.g.position.set(p.at.x, height(p.at.x, p.at.y) + .02, p.at.y);
+      const tickling = lead && performance.now() < tickleUntil;
+      if (tickling) { p.act = "love"; p.left = Math.max(p.left, .5); }
+      p.g.position.set(p.at.x, height(p.at.x, p.at.y) + .02 + (tickling ? Math.abs(Math.sin(performance.now() * .02)) * .18 : 0), p.at.y);
       p.g.rotation.y = p.yaw;
+      p.g.rotation.z = tickling ? Math.sin(performance.now() * .03) * .14 : 0;
       p.a.tick(Math.min(dt, .05), still ? "stand" : v ? gait : p.act, v ? Math.min(v, 7) / p.a.size : undefined);
     }
   }
@@ -585,13 +591,66 @@ function start() {
       dragging.x = e.clientX;
     } else if (e.pointerType === "mouse") pointAt(hit(e));
   });
+  const tickle = () => { tickleUntil = performance.now() + 2600; dogGoal = null; wake(); };
+  function groundAt(e) {
+    at.set(e.clientX / W * 2 - 1, 1 - e.clientY / H * 2);
+    ray.setFromCamera(at, camera);
+    const dog = pals[0];
+    if (dog && ray.intersectObject(dog.g, true).length) return "dog";
+    const f = land && ray.intersectObject(land.land, true)[0];
+    if (!f) return null;
+    const z = clamp(f.point.z, near().g.position.z - 34, near().g.position.z + 34);
+    return new T.Vector2(clamp(f.point.x, pathX(z) - 13, pathX(z) + 13), z);
+  }
   canvas.addEventListener("pointerup", e => {
     if (dragging && !dragging.far) {
-      const h = hit(e);
-      if (h?.go) h.go.click();
-      else if (near()?.kind === "hero") select(h?.cell?.open && h.cell !== picked ? h.cell : null);
+      const g = groundAt(e);
+      if (g === "dog") tickle();
+      else {
+        const h = hit(e);
+        if (h?.go) h.go.click();
+        else {
+          if (near()?.kind === "hero") select(h?.cell?.open && h.cell !== picked ? h.cell : null);
+          if (g && !h?.cell) { dogGoal = g; dogSpeed = 1.9; wake(); }   // 클릭한 곳으로 걷기
+        }
+      }
     }
     dragging = null;
+  });
+  canvas.addEventListener("dblclick", e => {
+    const g = groundAt(e);
+    if (g === "dog") tickle();
+    else if (g) { dogGoal = g; dogSpeed = 7.5; wake(); }               // 더블클릭한 곳으로 뛰기
+  });
+
+  // 키보드: 화살표 한 번은 걷듯 이동, 빠르게 두 번은 뛰듯 이동, Enter는 간지럽히기
+  let travelling = 0, lastArrow = { key: "", at: 0, target: 0 };
+  const stopTravel = () => { cancelAnimationFrame(travelling); travelling = 0; };
+  addEventListener("wheel", stopTravel, { passive: true });
+  addEventListener("touchstart", stopTravel, { passive: true });
+  function travelTo(to, span) {
+    const from = scrollY, start = performance.now();
+    stopTravel();
+    const step = now => {
+      const k = Math.min(1, (now - start) / span), ease = k < .5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2;
+      scrollTo({ top: from + (to - from) * ease, behavior: "instant" });
+      travelling = k < 1 ? requestAnimationFrame(step) : 0;
+    };
+    travelling = requestAnimationFrame(step);
+  }
+  addEventListener("keydown", e => {
+    if (e.target.closest?.("input, textarea, select, [contenteditable]")) return;
+    if (e.key === "Enter" && (e.target === document.body || e.target === canvas)) { tickle(); return; }
+    if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+    e.preventDefault();
+    dogGoal = null;
+    const now = performance.now(), again = lastArrow.key === e.key && now - lastArrow.at < 450;
+    if (again) { travelTo(lastArrow.target, 650); lastArrow.at = 0; return; }   // 두 번 빠르게: 뛰기
+    const dir = e.key === "ArrowDown" ? 1 : -1;
+    const i = clamp(Math.round(want) + dir, 0, stops.length - 1);
+    const to = i === 0 ? 0 : Math.max(0, marks[i][0] - H * (wide ? .5 : .62));
+    lastArrow = { key: e.key, at: now, target: to };
+    travelTo(to, 2300);                                                          // 한 번: 걷기
   });
   canvas.addEventListener("pointercancel", () => { dragging = null; });
   canvas.addEventListener("pointerleave", () => { if (!dragging) pointAt(null); });
