@@ -423,19 +423,22 @@ function start() {
   /* ---------- 동물 친구들 ---------- */
   const pals = [];
   let dogGoal = null, dogSpeed = 1.9, tickleUntil = 0, dogScrollStop = null;   // 클릭한 곳으로 걷기·뛰기, 간지럽히기
-  const PALS = [                               // 처음 나오는 정거장 종류와 서 있는 자리
-    ["dog-1", null, [-1.6, 3.3]], ["rabbit-1", "live", [3.7, .9]], ["hedgehog-1", "now", [1.9, 3.2]], ["hamster-1", "tools", [-2.3, 4.5]], ["cat-1", "history", [4.7, 2.4]],
-  ];
-  const END = { "rabbit-1": [2.4, .9], "hedgehog-1": [-1.1, 2.3], "hamster-1": [1.1, 2.3], "cat-1": [-2.6, .7] };
+  // 접속할 때마다 동물 친구 5마리를 무작위로 뽑습니다. 첫 번째가 길 안내를 맡습니다.
+  const SPECIES = ["dog-1", "rabbit-1", "hedgehog-1", "hamster-1", "cat-1", "fox-1", "panda-1", "alpaca-1", "capybara-3", "croc-1", "giraffe-1", "hippo-1", "horse-1", "lion-1", "otter-1", "raccoon-1", "rhino-1", "snail-1", "tiger-1", "turtle-2"];
+  const pickedSpecies = [...SPECIES].sort(() => Math.random() - .5).slice(0, 5);
+  const PALS = pickedSpecies.map((key, i) => [key,
+    [null, "live", "now", "tools", "history"][i],
+    [[-1.6, 3.3], [3.7, .9], [1.9, 3.2], [-2.3, 4.5], [4.7, 2.4]][i]]);
+  const END = { [pickedSpecies[1]]: [2.4, .9], [pickedSpecies[2]]: [-1.1, 2.3], [pickedSpecies[3]]: [1.1, 2.3], [pickedSpecies[4]]: [-2.6, .7] };
   const LEAD = { hero: [-3.1, 3.1], tools: [1.2, 5.4], history: [-1.9, 7.6], works: [-3.3, 3.2] };
   function hire() {                            // 한 마리씩 차례로 빚습니다.
     const next = PALS[pals.length];
     if (!next) return;
-    const [key, home, spot] = next, a = animal(key, key === "dog-1" ? 1.1 : 1.45), g = new T.Group();
+    const [key, home, spot] = next, a = animal(key, home ? 1.45 : 1.2), g = new T.Group();
     a.root.scale.setScalar(a.size);
     g.add(a.root);
     a.tick(.016, "stand");
-    if (key === "dog-1") g.traverse(o => { if (o.material) { o.material = o.material.clone(); o.material.depthTest = false; o.renderOrder = 999; } });
+    if (!home) g.traverse(o => { if (o.material) { o.material = o.material.clone(); o.material.depthTest = false; o.renderOrder = 999; } });
     const p = { key, home, spot, a, g, at: null, yaw: 0, act: "hello", left: 3 };
     enter(g, () => { pals.push(p); setTimeout(hire, 350); });
   }
