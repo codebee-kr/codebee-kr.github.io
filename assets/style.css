@@ -288,3 +288,8 @@ dialog [type="submit"] { background: var(--ink); border-color: var(--ink); color
   #adminbar p { flex-basis: 100%; }
   #adminbar button { padding-inline: 12px; font-size: 15px; }
 }
+
+/* 언어 선택 */
+#lang-switch { position: fixed; right: 14px; bottom: 14px; z-index: 3; display: flex; gap: 2px; background: #fffaf0; border: 2px solid var(--ink); border-radius: 999px; padding: 3px; }
+#lang-switch button { border: 0; background: transparent; font: 600 13px/1 inherit; padding: 7px 10px; border-radius: 999px; cursor: pointer; color: var(--ink); }
+#lang-switch button.on { background: var(--honey); }
