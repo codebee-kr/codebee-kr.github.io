@@ -615,7 +615,8 @@ const TITLES = {
   ja: "CodeBee | 済州キム・ビョンスの教育アプリ・ゲーム・AI研究",
   zh: "CodeBee | 济州金炳洙的教育应用、游戏与AI研究",
 };
-let lang = new URLSearchParams(location.search).get("lang") || localStorage.getItem("codebee-lang") || (navigator.language || "ko").slice(0, 2);
+const paramLang = new URLSearchParams(location.search).get("lang");
+let lang = paramLang || localStorage.getItem("codebee-lang") || (navigator.language || "ko").slice(0, 2);
 if (!LANGS.includes(lang)) lang = "en";
 const originals = new WeakMap();
 function translateNode(node) {
@@ -672,6 +673,17 @@ for (const code of LANGS) {
 }
 document.body.append(bar);
 apply();
+if (paramLang && LANGS.includes(paramLang)) {
+  localStorage.setItem("codebee-lang", paramLang);
+  for (const ms of [300, 1000, 2500]) setTimeout(() => {
+    if (lang === paramLang && new URLSearchParams(location.search).get("lang") !== paramLang) {
+      const url = new URL(location.href);
+      url.searchParams.set("lang", paramLang);
+      history.replaceState(null, "", url);
+      apply();
+    }
+  }, ms);
+}
 new MutationObserver(muts => {
   for (const m of muts) for (const n of m.addedNodes) {
     if (n.nodeType === 3) translateNode(n);
