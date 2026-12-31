@@ -2,9 +2,11 @@
 <html lang="ko"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CodeBee | 세상에 필요한 것을 코드에서 찾습니다</title>
-<meta name="description" content="제주에서 만드는 교육용 앱, 게임, 로봇 프로젝트를 소개합니다. 브라우저에서 바로 써 보거나 내려받을 수 있습니다.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' https://cdn.jsdelivr.net; font-src https://cdn.jsdelivr.net; img-src 'self' data: blob:; connect-src https://api.github.com; object-src 'none'; base-uri 'none'">
+<title>CodeBee 코드비 | 제주 김병수의 교육 앱·게임·AI 연구</title>
+<meta name="description" content="제주 김병수(CodeBee 코드비)가 만드는 교육용 앱, 게임, 로봇 프로젝트와 AI·교육 연구 글. 그림아 움직여라, MonStar, 제주 도로 상황을 브라우저에서 바로 써 볼 수 있습니다.">
+<meta name="author" content="김병수">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' https://cdn.jsdelivr.net; font-src https://cdn.jsdelivr.net; img-src 'self' data: blob: https://hits.sh; connect-src https://api.github.com; object-src 'none'; base-uri 'none'">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#ffc61a">
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
@@ -12,8 +14,8 @@
 <meta property="og:url" content="https://codebee.kr/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="CodeBee">
-<meta property="og:title" content="CodeBee">
-<meta property="og:description" content="세상에 필요한 것을 코드에서 찾습니다.">
+<meta property="og:title" content="CodeBee 코드비 | 제주 김병수의 교육 앱·게임·AI 연구">
+<meta property="og:description" content="제주 김병수가 만드는 교육용 앱, 게임, 로봇 프로젝트와 AI·교육 연구 글. 세상에 필요한 것을 코드에서 찾습니다.">
 <meta property="og:image" content="https://codebee.kr/assets/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -24,6 +26,12 @@
 <link rel="stylesheet" href="/assets/style.css?v=8">
 <script type="module" src="/assets/world.js?v=23"></script>
 <script src="/assets/play.js?v=10" defer=""></script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"WebSite","@id":"https://codebee.kr/#website","url":"https://codebee.kr/","name":"CodeBee 코드비","inLanguage":"ko","publisher":{"@id":"https://codebee.kr/#person"}},
+{"@type":"Person","@id":"https://codebee.kr/#person","name":"김병수","alternateName":["CodeBee","코드비","돼지감자"],"url":"https://codebee.kr/","email":"code.ssu@gmail.com","homeLocation":{"@type":"Place","name":"제주"},"sameAs":["https://github.com/codebee-kr","https://www.youtube.com/@CodeBeeKr","https://blog.codebee.kr/","https://codebee-kr.tistory.com/","https://blog.naver.com/code-ssu"]}
+]}
+</script>
 </head>
 <body>
 <a class="skip" href="#main">본문으로 건너뛰기</a>
@@ -70,31 +78,31 @@
     </div>
     <div class="shots" data-list="live">
       <article data-id="drawyourcharacter" data-toy="drawing">
-        <a class="pic" href="/DrawYourCharacter_play/" tabindex="-1" aria-hidden="true"><img src="/assets/drawyourcharacter.jpg" width="960" height="600" alt=""></a>
+        <a class="pic" href="/DrawYourCharacter_play/" tabindex="-1" aria-hidden="true"><img src="/assets/drawyourcharacter.jpg" width="960" height="600" alt="그림아 움직여라 - 그린 캐릭터가 3D로 살아나는 화면"></a>
         <h3><a href="/DrawYourCharacter_play/">그림아 움직여라</a></h3>
         <p>종이에 그린 캐릭터를 사진으로 찍거나 화면에 직접 그리면, 3D로 살아나 걷고 뛰고 춤춥니다. 그림은 사용하는 기기 안에서만 처리됩니다.</p>
         <p class="meta"><a href="https://github.com/codebee-kr/DrawYourCharacter_play">저장소</a></p>
       </article>
       <article data-id="jeju-road" data-cell="2" data-toy="road">
-        <a class="pic" href="/jeju-road/" tabindex="-1" aria-hidden="true"><img src="/assets/jeju-road.jpg" width="960" height="600" alt=""></a>
+        <a class="pic" href="/jeju-road/" tabindex="-1" aria-hidden="true"><img src="/assets/jeju-road.jpg" width="960" height="600" alt="제주 도로 상황 - 통제와 체인 구간을 보여주는 화면"></a>
         <h3><a href="/jeju-road/">제주 도로 상황</a></h3>
         <p>눈 오는 날 어느 길이 막혔는지 지도에서 확인합니다. 소형·대형 차량 통제와 날씨, CCTV를 함께 보여 주는 비공식 페이지입니다.</p>
         <p class="meta"><a href="https://github.com/codebee-kr/jeju-road">소스 코드</a></p>
       </article>
       <article data-id="monstar_play" data-cell="1" data-toy="monstar">
-        <a class="pic" href="/MonStar_play/" tabindex="-1" aria-hidden="true"><img src="/assets/monstar.jpg" width="960" height="600" alt=""></a>
+        <a class="pic" href="/MonStar_play/" tabindex="-1" aria-hidden="true"><img src="/assets/monstar.jpg" width="960" height="600" alt="MonStar - 별을 먹여 동물 친구를 키우는 게임 화면"></a>
         <h3><a href="/MonStar_play/">MonStar</a></h3>
         <p>아이가 미션을 해내면 보호자가 별을 줍니다. 그 별을 먹여 동물 친구를 키우는 3D 육성 게임 프로토타입입니다.</p>
         <p class="meta"><a href="https://github.com/codebee-kr/MonStar_play">저장소</a></p>
       </article>
       <article data-id="rattlebattle-play" data-cell="3" data-toy="rattle">
-        <a class="pic" href="/RattleBattle-play/" tabindex="-1" aria-hidden="true"><img src="/assets/rattlebattle.jpg" width="960" height="600" loading="lazy" alt=""></a>
+        <a class="pic" href="/RattleBattle-play/" tabindex="-1" aria-hidden="true"><img src="/assets/rattlebattle.jpg" width="960" height="600" loading="lazy" alt="RattleBattle 배틀 게임 화면"></a>
         <h3><a href="/RattleBattle-play/">래틀배틀 · 래틀 코딩 스쿨</a></h3>
         <p>태엽 방울뱀으로 싸우는 3D 배틀 게임과, 코드로 로봇을 움직이며 30단계로 배우는 코딩 게임입니다.</p>
         <p class="meta"><a href="https://github.com/codebee-kr/RattleBattle-play">저장소</a></p>
       </article>
       <article data-id="puttingrobot-viewer" data-cell="4" data-toy="putting">
-        <a class="pic" href="/PuttingRobot-viewer/" tabindex="-1" aria-hidden="true"><img src="/assets/putting.jpg" width="960" height="600" loading="lazy" alt=""></a>
+        <a class="pic" href="/PuttingRobot-viewer/" tabindex="-1" aria-hidden="true"><img src="/assets/putting.jpg" width="960" height="600" loading="lazy" alt="퍼팅 로봇 뷰어 화면"></a>
         <h3><a href="/PuttingRobot-viewer/">나무 퍼팅 로봇</a></h3>
         <p>나무로 만드는 골프 퍼팅 로봇을 3D로 돌려 보고, 구동 방식을 바꿔 가며 퍼팅을 시뮬레이션합니다.</p>
         <p class="meta"><a href="https://github.com/codebee-kr/PuttingRobot-viewer">소스 코드</a></p>

@@ -1,0 +1,18 @@
+# CodeBee 코드비
+
+> 제주 김병수(CodeBee)가 만드는 교육용 앱, 게임, 로봇 프로젝트와 AI·교육 연구 글의 본거지입니다. 세상에 필요한 것을 코드에서 찾습니다.
+
+## 바로 써 보기
+- [그림아 움직여라](https://codebee.kr/DrawYourCharacter_play/): 종이에 그린 캐릭터를 찍거나 화면에 그리면 3D로 살아나 걷고 뛰고 춤춥니다. 밑그림 20종 색칠 포함.
+- [MonStar](https://codebee.kr/MonStar_play/): 별을 먹여 동물 친구 20종 중 하나를 10단계로 키우는 게임. 10개 언어 지원.
+- [제주 도로 상황](https://codebee.kr/jeju-road/): 제주 도로 통제·체인 구간을 보여줍니다.
+- [RattleBattle](https://codebee.kr/RattleBattle-play/): 배틀 게임.
+- [퍼팅 로봇 뷰어](https://codebee.kr/PuttingRobot-viewer/): 퍼팅 로봇 3D 뷰어.
+
+## 글
+- [CodeBee 블로그](https://blog.codebee.kr/): AI·교육 연구 글 (한국어·영어 병기). Journal of Science Education and Technology 인용 계보 시리즈 등.
+- [티스토리 CODEBEE-KR](https://codebee-kr.tistory.com/): 매일 아침 AI 소식과 교육 뉴스 브리핑.
+- [네이버 블로그](https://blog.naver.com/code-ssu): 꿈꾸며 행복한 크리에이터 | 돼지감자.
+
+## 만든 사람
+- 김병수, 제주. GitHub: https://github.com/codebee-kr / YouTube: https://www.youtube.com/@CodeBeeKr / 이메일: code.ssu@gmail.com
