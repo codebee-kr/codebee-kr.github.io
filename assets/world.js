@@ -730,7 +730,7 @@ function start() {
     if (at !== hashAt && stops[at]) {   // 주소 표시를 지금 구간에 맞춥니다(공유용).
       hashAt = at;
       const HASH = { live: "#live", tools: "#tools", history: "#history", works: "#works", contact: "#contact" };
-      history.replaceState(null, "", HASH[stops[at].kind] || location.pathname);
+      history.replaceState(null, "", location.pathname + location.search + (HASH[stops[at].kind] || ""));
     }
   }
   function resize() {

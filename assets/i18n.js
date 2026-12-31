@@ -606,6 +606,7 @@ const DICT = {
   "节奏有点摇摆呢。"
  ]
 };
+const ATTRS = {"주요 메뉴": ["Main menu", "主要メニュー", "主菜单"], "벌집 속 프로젝트": ["Projects in the honeycomb", "蜂の巣の中のプロジェクト", "蜂巢中的项目"], "고른 프로젝트": ["Selected project", "選んだプロジェクト", "所选项目"], "관리자 모드": ["Admin mode", "管理者モード", "管理员模式"], "codebee.kr 방문 수": ["codebee.kr visits", "codebee.kr訪問数", "codebee.kr访问量"], "CodeBee 블로그 읽기 수": ["CodeBee blog reads", "CodeBeeブログ閲覧数", "CodeBee博客阅读量"], "티스토리 읽기 수": ["Tistory reads", "Tistory閲覧数", "Tistory阅读量"], "네이버 블로그 읽기 수": ["Naver blog reads", "Naverブログ閲覧数", "Naver博客阅读量"], "돼지감자 캐릭터 그림": ["Pig Potato character illustration", "豚ジャガイモキャラクターの絵", "猪土豆角色插图"], "손을 흔드는 주황색 로봇 그림": ["Orange robot waving illustration", "手を振るオレンジ色ロボットの絵", "挥手的橙色机器人插图"], "예전 홈페이지에 그려 넣은, 키보드를 두드리며 회로 기판을 치켜든 메이커 그림": ["Maker illustration from the old homepage, typing and holding up a circuit board", "旧ホームページに描いた、キーボードを叩きながら基板を掲げるメーカーの絵", "旧主页上的创客插图，敲键盘并举起电路板"], "1편 읽기 수": ["Part 1 reads", "第1編閲覧数", "第1篇阅读量"], "2편 읽기 수": ["Part 2 reads", "第2編閲覧数", "第2篇阅读量"], "3편 읽기 수": ["Part 3 reads", "第3編閲覧数", "第3篇阅读量"], "4편 읽기 수": ["Part 4 reads", "第4編閲覧数", "第4篇阅读量"], "5편 읽기 수": ["Part 5 reads", "第5編閲覧数", "第5篇阅读量"], "6편 읽기 수": ["Part 6 reads", "第6編閲覧数", "第6篇阅读量"], "번외편 읽기 수": ["Extra part reads", "番外編閲覧数", "番外篇阅读量"]};
 const LANGS = ["ko", "en", "ja", "zh"];
 const NAMES = { ko: "한국어", en: "English", ja: "日本語", zh: "中文" };
 const TITLES = {
@@ -637,6 +638,16 @@ function apply() {
   document.documentElement.lang = lang === "zh" ? "zh-CN" : lang;
   document.title = TITLES[lang];
   translateTree(document.body);
+  document.querySelectorAll("[aria-label], [alt]").forEach(el => {
+    for (const name of ["aria-label", "alt"]) {
+      const value = el.getAttribute(name);
+      if (!value) continue;
+      const key = "orig" + name.replace("-", "");
+      if (!el.dataset[key]) el.dataset[key] = value;
+      const orig = el.dataset[key], entry = ATTRS[orig];
+      el.setAttribute(name, lang === "ko" || !entry ? orig : entry[LANGS.indexOf(lang) - 1]);
+    }
+  });
   document.querySelectorAll("#lang-switch button").forEach(b => {
     b.setAttribute("aria-pressed", String(b.dataset.lang === lang));
     b.classList.toggle("on", b.dataset.lang === lang);

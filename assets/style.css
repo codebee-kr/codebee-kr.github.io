@@ -293,3 +293,7 @@ dialog [type="submit"] { background: var(--ink); border-color: var(--ink); color
 #lang-switch { position: fixed; right: 14px; bottom: 14px; z-index: 3; display: flex; gap: 2px; background: #fffaf0; border: 2px solid var(--ink); border-radius: 999px; padding: 3px; }
 #lang-switch button { border: 0; background: transparent; font: 600 13px/1 inherit; padding: 7px 10px; border-radius: 999px; cursor: pointer; color: var(--ink); }
 #lang-switch button.on { background: var(--honey); }
+
+nav a { white-space: nowrap; }
+html[lang="en"] nav { font-size: 14px; }
+html[lang="en"] nav a { padding-inline: 7px; }
