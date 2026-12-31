@@ -438,9 +438,34 @@ function start() {
     a.root.scale.setScalar(a.size);
     g.add(a.root);
     a.tick(.016, "stand");
-    if (!home) g.traverse(o => { if (o.material) { o.material = o.material.clone(); o.material.depthTest = false; o.renderOrder = 999; } });
-    const p = { key, home, spot, a, g, at: null, yaw: 0, act: "hello", left: 3 };
+    g.rotation.order = "YXZ";
+    const p = { key, home, spot, a, g, at: null, yaw: 0, v: 0, gait: "walk", side: 0, sideLeft: 0, pitch: 0, roll: 0, act: "hello", left: 3 };
     enter(g, () => { pals.push(p); setTimeout(hire, 350); });
+  }
+  // 걸음은 MonStar와 같은 방식입니다: 갈 쪽으로 몸을 돌리고, 몸이 향한 만큼만 나아가고, 모형은 돌아서 갑니다.
+  const BODY = 3.1;                            // 구간 모형 둘레로 비워 두는 거리
+  const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
+  function blocker(p, ux, uz, len, X, Z) {     // 앞을 가로막는 모형. 가려는 자리가 바로 그 옆이면 막힌 것이 아닙니다.
+    return stops.find(({ g: { position: o } }) => {
+      const ox = o.x - p.at.x, oz = o.z - p.at.y, along = ox * ux + oz * uz;
+      return along > 0 && along < len + BODY && ox * ox + oz * oz - along * along < BODY * BODY && Math.hypot(X - o.x, Z - o.z) >= BODY;
+    });
+  }
+  function heading(p, dx, dz, X, Z, dt) {
+    const d = Math.hypot(dx, dz) || 1, a = Math.atan2(dx, dz), o = blocker(p, dx / d, dz / d, Math.min(d, 2.5), X, Z)?.g.position;
+    if ((p.sideLeft -= dt) < 0) p.side = 0;
+    if (!o) return a;
+    const ox = o.x - p.at.x, oz = o.z - p.at.y, od = Math.hypot(ox, oz);
+    p.side ||= dx * oz - dz * ox > 0 ? 1 : -1;
+    p.sideLeft = 1.2;
+    return Math.atan2(ox, oz) + p.side * ((od > BODY ? Math.asin(BODY / od) : Math.PI / 2) + .05);
+  }
+  function lean(p, dt) {                       // 비탈을 따라 몸을 기울입니다.
+    const { x, y: z } = p.at, fx = Math.sin(p.yaw), fz = Math.cos(p.yaw), l = .45 * p.a.size, w = .3 * p.a.size, k = Math.min(1, dt * 10);
+    const pitch = Math.atan2(height(x + fx * l, z + fz * l) - height(x - fx * l, z - fz * l), 2 * l);
+    const roll = Math.atan2(height(x + fz * w, z - fx * w) - height(x - fz * w, z + fx * w), 2 * w);
+    p.pitch += (clamp(pitch, -.6, .6) * .85 - p.pitch) * k;
+    p.roll += (clamp(roll, -.45, .45) * .85 - p.roll) * k;
   }
   function movePals(dt, still) {
     for (const p of pals) {
@@ -457,22 +482,31 @@ function start() {
         X = A.g.position.x + ax + (B.g.position.x + bx - A.g.position.x - ax) * k;
         Z = A.g.position.z + az + (B.g.position.z + bz - A.g.position.z - az) * k;
       }
+      if (lead) for (const { g: { position: o } } of stops) {   // 따라가는 자리가 모형 속이면 바깥으로
+        const x = X - o.x, z = Z - o.z, q = Math.hypot(x, z);
+        if (q < BODY && q > .01) { X = o.x + x / q * BODY; Z = o.z + z / q * BODY; }
+      }
       if (lead && dogGoal) { X = dogGoal.x; Z = dogGoal.y; }
       if (!p.at || still) p.at = new T.Vector2(X, Z);
       p.stop = s.i;
-      let dx = X - p.at.x, dz = Z - p.at.y, d = Math.hypot(dx, dz), v = 0, gait = "stand";
+      let dx = X - p.at.x, dz = Z - p.at.y, d = Math.hypot(dx, dz), v = 0, face = null;
       if (d > 58) { p.at.y += dz * (1 - 40 / d); p.at.x = pathX(p.at.y); dx = X - p.at.x; dz = Z - p.at.y; d = Math.hypot(dx, dz); }
-      if (d > .06) {
+      if (d > (p.v ? .06 : .2)) {
         if (Math.abs(dz) > 7) {                 // 멀면 길을 따라 달립니다.
           const z = p.at.y + Math.sign(dz) * 3;
           dx = pathX(z) - p.at.x;
           dz = z - p.at.y;
         }
-        v = lead && dogGoal ? (dogSpeed > 4 ? clamp(d * 1.2, 7.5, 18) : clamp(d * .6, 1.9, 8)) : clamp(d * 2.2, 1.7, 34);
-        const l = Math.hypot(dx, dz) || 1, go = Math.min(v * dt, d);
-        p.at.x += dx / l * go;
-        p.at.y += dz / l * go;
-        gait = v > 4 ? "run" : v > 2 ? "trot" : "walk";
+        const own = lead && dogGoal, run = dogSpeed > 4 || own?.sent;
+        const top = own ? (run ? clamp(d * 1.2, own.sent ? 3 : 7.5, 18) : clamp(d * .6, 1.9, 8)) : clamp(d * 2.2, 1.7, 34);
+        face = heading(p, dx, dz, X, Z, dt);
+        const off = wrap(face - p.yaw), ahead = clamp((Math.cos(off) - .25) / .75, 0, 1);   // 덜 돌았으면 천천히
+        p.v = Math.min(p.v + dt * (own ? run ? 16 : 7 : 40), top, .5 + d * 5);
+        v = p.v * ahead;
+        const go = Math.min(v * dt, d);
+        p.at.x += Math.sin(face) * go;
+        p.at.y += Math.cos(face) * go;
+        p.gait = v > (p.gait === "run" ? 3.5 : 4.2) ? "run" : v > (p.gait === "walk" ? 2.3 : 1.9) ? "trot" : "walk";
         p.act = "hello";
         p.left = 3.5;
       } else if (lead && dogGoal) {
@@ -486,10 +520,15 @@ function start() {
         p.act = p.act === "hello" || Math.random() < .5 ? "wait" : ["love", "hello", "bored"][Math.random() * 3 | 0];
         p.left = { wait: 7, love: 3.1, hello: 3.5, bored: 7.8 }[p.act];
       }
-      const face = v ? Math.atan2(dx, dz) : Math.atan2(camera.position.x - p.at.x, camera.position.z - p.at.y) - Math.sign(ox) * .25;
-      p.yaw += Math.atan2(Math.sin(face - p.yaw), Math.cos(face - p.yaw)) * (still ? 1 : 1 - Math.exp(-dt * 8));
+      const moving = face !== null;
+      if (!moving) { p.v = 0; face = Math.atan2(camera.position.x - p.at.x, camera.position.z - p.at.y) - Math.sign(ox) * .25; }
+      const quick = moving && p.v > 4, spin = wrap(face - p.yaw) * (1 - Math.exp(-dt * (quick ? 9 : 5))), most = dt * (quick ? 9 : 4.5);
+      const turned = still ? wrap(face - p.yaw) : clamp(spin, -most, most);
+      p.yaw = wrap(p.yaw + turned);
+      const steps = still || !dt ? 0 : Math.abs(turned) / dt * .45;      // 제자리에서 돌 때도 발을 딛습니다.
+      lean(p, still ? 1 : dt);
       if (!p.g.visible) continue;
-      if (lead && dogGoal && marks.length) {
+      if (lead && dogGoal && !dogGoal.sent && marks.length) {
         // 구간 안에서는 강아지만 움직입니다. 화면 중앙 위쪽을 넘어가면 다음 메뉴로,
         // 아래쪽까지 돌아오면 이전 메뉴로 한 번만 스크롤하고, 강아지도 그 구간 자리에 머뭅니다.
         const goingDown = dogGoal.y < p.at.y - 1, goingUp = dogGoal.y > p.at.y + 1;
@@ -502,6 +541,7 @@ function start() {
           if (i !== Math.round(want)) {
             const q = stops[i], [qx, qz] = (q.kind === "hero" && !wide ? [-1.9, 3.5] : LEAD[q.kind]) || [-1.6, 3.3];
             dogGoal = new T.Vector2(q.g.position.x + qx, q.g.position.z + qz);
+            dogGoal.sent = true;               // 스크롤은 한 번만 시작합니다. 이제 화면과 함께 달려갑니다.
             travelTo(i === 0 ? 0 : tops[i], dogSpeed > 4 ? 700 : 1700);
           }
           dogScrollStop = null;
@@ -510,9 +550,8 @@ function start() {
       const tickling = lead && performance.now() < tickleUntil;
       if (tickling) { p.act = "love"; p.left = Math.max(p.left, .5); }
       p.g.position.set(p.at.x, height(p.at.x, p.at.y) + .02 + (tickling ? Math.abs(Math.sin(performance.now() * .02)) * .18 : 0), p.at.y);
-      p.g.rotation.y = p.yaw;
-      p.g.rotation.z = tickling ? Math.sin(performance.now() * .03) * .14 : 0;
-      p.a.tick(Math.min(dt, .05), still ? "stand" : v ? gait : p.act, v ? Math.min(v, 7) / p.a.size : undefined);
+      p.g.rotation.set(-p.pitch, p.yaw, p.roll + (tickling ? Math.sin(performance.now() * .03) * .14 : 0));
+      p.a.tick(Math.min(dt, .05), still ? "stand" : moving ? p.gait : steps > .5 ? "walk" : p.act, moving || steps > .5 ? Math.min(Math.max(v, steps), 9) / p.a.size : undefined);
     }
   }
 
