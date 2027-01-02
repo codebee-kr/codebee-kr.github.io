@@ -4,7 +4,7 @@
 
 ## 바로 써 보기
 - [그림아 움직여라](https://codebee.kr/DrawYourCharacter_play/): 종이에 그린 캐릭터를 찍거나 화면에 그리면 3D로 살아나 걷고 뛰고 춤춥니다. 밑그림 20종 색칠 포함.
-- [MonStar](https://codebee.kr/MonStar_play/): 별을 먹여 동물 친구 20종 중 하나를 10단계로 키우는 게임. 10개 언어 지원.
+- [별밥친구 StarBap Friends](https://codebee.kr/StarBapFriends_play/): 별을 먹여 동물 친구 20종 중 하나를 10단계로 키우는 게임. 10개 언어 지원.
 - [제주 도로 상황](https://codebee.kr/jeju-road/): 제주 도로 통제·체인 구간을 보여줍니다.
 - [RattleBattle](https://codebee.kr/RattleBattle-play/): 배틀 게임.
 - [퍼팅 로봇 뷰어](https://codebee.kr/PuttingRobot-viewer/): 퍼팅 로봇 3D 뷰어.
